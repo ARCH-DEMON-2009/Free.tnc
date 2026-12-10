@@ -70,7 +70,7 @@ export default defineConfig({
     port,
     strictPort: true,
     host: "0.0.0.0",
-    allowedHosts: true,
+    allowedHosts: ["e2b.app", "agent37.app", "on.boat.dev"],
     fs: {
       strict: true,
     },
@@ -84,6 +84,6 @@ export default defineConfig({
   preview: {
     port,
     host: "0.0.0.0",
-    allowedHosts: true,
+    allowedHosts: ["e2b.app", "agent37.app", "on.boat.dev"],
   },
 });

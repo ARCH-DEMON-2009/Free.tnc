@@ -28,7 +28,7 @@
     {
       "name": "Run Dev Server",
       "command": "PORT=8080 pnpm --filter @workspace/api-server run dev & PORT=4000 BASE_PATH=/ pnpm --filter @workspace/tnc-web run dev",
-      "port": "4000"
+      "port": 4000
     }
   ],
   "deploySteps": [
