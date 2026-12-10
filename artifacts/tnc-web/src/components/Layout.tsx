@@ -12,8 +12,9 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
-const SUPPORT_URL = "https://t.me/testsagarbot";
-const CHANNEL_URL = "https://t.me/+f2GTeztJ1qcxMWNl";
+const SUPPORT_URL = "https://t.me/Zxkaihelpbot";
+const CHANNEL_URL = "https://t.me/+UHxgL3Zfnks2NTRl";
+const CHANNEL_BACKUP_URL = "https://t.me/+P4WnXFrrtn85MzU9";
 const TEST_SITE_URL = "https://test.tncnursing.site/tnc-tests/";
 
 type NavItem =
@@ -139,13 +140,14 @@ export default function Layout({ children }: LayoutProps) {
     setMobileMenuOpen(false);
   }
 
-  function handleJoinChannel(event: React.MouseEvent<HTMLAnchorElement>) {
+  function handleJoinChannel(event: React.MouseEvent<HTMLAnchorElement>, backup = false) {
     markChannelJoinedToday();
     setShowChannelPrompt(false);
 
     if (isTelegramWebApp()) {
       event.preventDefault();
-      openTelegramLink(CHANNEL_URL);
+      const url = backup ? CHANNEL_BACKUP_URL : CHANNEL_URL;
+      openTelegramLink(url);
     }
   }
 
@@ -428,14 +430,25 @@ export default function Layout({ children }: LayoutProps) {
             <p className="mt-2 text-sm leading-6 text-gray-500">Stay connected with Zxkai. Join our official Telegram channel for the latest updates, announcements and important information.</p>
             <a
               href={CHANNEL_URL}
-              onClick={handleJoinChannel}
+              onClick={(e) => handleJoinChannel(e)}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
               data-testid="btn-join-telegram-channel"
             >
               <Send size={16} />
               Join Telegram Channel
+            </a>
+            <a
+              href={CHANNEL_BACKUP_URL}
+              onClick={(e) => handleJoinChannel(e, true)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+              data-testid="btn-join-telegram-channel-backup"
+            >
+              <Send size={16} />
+              Join Backup Channel
             </a>
           </div>
         </div>

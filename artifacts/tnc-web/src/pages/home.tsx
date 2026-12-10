@@ -214,7 +214,6 @@ export default function HomePage() {
   return (
     <Layout>
       <SliderCarousel />
-      <StreakWidget />
       <div className="mx-4 my-6 max-w-5xl md:mx-auto">
         <ContinueWatching />
         <div className="mt-6 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
