@@ -8,6 +8,43 @@ import { getStreakData } from "@/lib/streak";
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const FEATURED_VISITOR_ROW_ID = "web_fp_v2_5363fd62d30899e6bbb8f15b1eb619f7";
 
+type LeaderboardPeriod = "daily" | "weekly" | "monthly" | "alltime";
+
+const PERIOD_TABS: Array<{ id: LeaderboardPeriod; label: string; hint: string }> = [
+  { id: "daily", label: "Daily", hint: "Today only · resets at 00:00 IST" },
+  { id: "weekly", label: "Weekly", hint: "This week · resets Monday 00:00 IST" },
+  { id: "monthly", label: "Monthly", hint: "This month · resets on the 1st, 00:00 IST" },
+  { id: "alltime", label: "All Time", hint: "Lifetime study totals" },
+];
+
+const IST_TIME_ZONE = "Asia/Kolkata";
+
+function formatIstWindow(period: LeaderboardPeriod): string {
+  if (period === "alltime") return "All-time totals";
+  const now = new Date();
+  const istParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: IST_TIME_ZONE,
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }).formatToParts(now);
+  const get = (type: string) => istParts.find((part) => part.type === type)?.value ?? "";
+  const day = Number(get("day"));
+  const month = get("month");
+  if (period === "daily") return `Today, ${day} ${month} (IST)`;
+  if (period === "monthly") return `${month} ${get("year")} (IST)`;
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: IST_TIME_ZONE, weekday: "long" }).format(now);
+  const dayOfWeek = now.getDay();
+  const offset = (dayOfWeek + 6) % 7;
+  const monday = new Date(now.getTime() - offset * 86_400_000);
+  const mondayLabel = new Intl.DateTimeFormat("en-CA", {
+    timeZone: IST_TIME_ZONE,
+    day: "numeric",
+    month: "short",
+  }).format(monday);
+  return `${weekday}, week of ${mondayLabel} (IST)`;
+}
+
 interface LeaderboardRow {
   telegramId: string;
   firstName: string;
@@ -43,6 +80,7 @@ export default function LeaderboardPage() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [streak, setStreak] = useState(() => getStreakData());
+  const [period, setPeriod] = useState<LeaderboardPeriod>("daily");
 
   useEffect(() => {
     const refreshStreak = () => setStreak(getStreakData());
@@ -60,7 +98,10 @@ export default function LeaderboardPage() {
     const loadLeaderboard = async () => {
       setLoading(true);
       try {
-        const response = await fetch(`${BASE}/api/bot/study/leaderboard?limit=100&googleOnly=true`, { cache: "no-store" });
+        const response = await fetch(
+          `${BASE}/api/bot/study/leaderboard?limit=100&googleOnly=true&period=${period}`,
+          { cache: "no-store" },
+        );
         if (!response.ok) throw new Error("Failed to load leaderboard");
         const data: unknown = await response.json();
         if (!Array.isArray(data)) throw new Error("Invalid leaderboard response");
@@ -84,7 +125,7 @@ export default function LeaderboardPage() {
       active = false;
       window.clearInterval(refreshTimer);
     };
-  }, [refreshKey]);
+  }, [refreshKey, period]);
 
   function retry() {
     setRefreshKey((value) => value + 1);
@@ -127,6 +168,36 @@ export default function LeaderboardPage() {
             </Link>
           </div>
         </div>
+        <div className="mb-5">
+          <div
+            role="tablist"
+            aria-label="Leaderboard period"
+            className="grid grid-cols-4 gap-1 rounded-2xl border border-gray-100 bg-white p-1 shadow-sm"
+          >
+            {PERIOD_TABS.map((tab) => {
+              const active = tab.id === period;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setPeriod(tab.id)}
+                  className={`rounded-xl px-2 py-2 text-xs font-bold transition sm:text-sm ${
+                    active
+                      ? "bg-blue-600 text-white shadow-sm"
+                      : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-center text-[11px] text-gray-400">
+            {formatIstWindow(period)} · {PERIOD_TABS.find((tab) => tab.id === period)?.hint}
+          </p>
+        </div>
         {loading ? (
           <div className="space-y-3">
             {[1, 2, 3, 4, 5].map((item) => <div key={item} className="h-16 skeleton rounded-2xl" />)}
@@ -140,7 +211,7 @@ export default function LeaderboardPage() {
         ) : rows.length === 0 ? (
           <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center text-gray-500">
             <Trophy size={42} className="mx-auto text-gray-200 mb-3" />
-            <p className="font-semibold">No study activity yet</p>
+            <p className="font-semibold">No study activity in this period</p>
             <p className="text-sm text-gray-400 mt-1">Start a lesson and your time will appear here.</p>
           </div>
         ) : (

@@ -59472,6 +59472,81 @@ var init_broadcast = __esm({
   }
 });
 
+// src/lib/leaderboard-period.ts
+var leaderboard_period_exports = {};
+__export(leaderboard_period_exports, {
+  LEADERBOARD_PERIODS: () => LEADERBOARD_PERIODS,
+  getPeriodResetAt: () => getPeriodResetAt,
+  getPeriodStart: () => getPeriodStart,
+  getPeriodStartDateString: () => getPeriodStartDateString,
+  parseLeaderboardPeriod: () => parseLeaderboardPeriod
+});
+function parseLeaderboardPeriod(value) {
+  const normalized = String(value ?? "").trim().toLowerCase();
+  if (!normalized) return null;
+  if (normalized === "day" || normalized === "daily") return "daily";
+  if (normalized === "week" || normalized === "weekly") return "weekly";
+  if (normalized === "month" || normalized === "monthly") return "monthly";
+  if (normalized === "all" || normalized === "alltime" || normalized === "all_time") return "alltime";
+  return null;
+}
+function istDateParts(date) {
+  const shifted = new Date(date.getTime() + IST_OFFSET_MINUTES * 6e4);
+  return {
+    year: shifted.getUTCFullYear(),
+    month: shifted.getUTCMonth(),
+    day: shifted.getUTCDate(),
+    weekday: shifted.getUTCDay()
+  };
+}
+function getPeriodStart(period, now = /* @__PURE__ */ new Date()) {
+  if (period === "alltime") return null;
+  const { year, month, day, weekday } = istDateParts(now);
+  if (period === "daily") {
+    return new Date(Date.UTC(year, month, day) - IST_OFFSET_MINUTES * 6e4);
+  }
+  if (period === "weekly") {
+    const daysSinceMonday = (weekday + 6) % 7;
+    return new Date(Date.UTC(year, month, day - daysSinceMonday) - IST_OFFSET_MINUTES * 6e4);
+  }
+  if (period === "monthly") {
+    return new Date(Date.UTC(year, month, 1) - IST_OFFSET_MINUTES * 6e4);
+  }
+  return null;
+}
+function getPeriodStartDateString(period, now = /* @__PURE__ */ new Date()) {
+  const start = getPeriodStart(period, now);
+  if (!start) return null;
+  const shifted = new Date(start.getTime() + IST_OFFSET_MINUTES * 6e4);
+  const year = shifted.getUTCFullYear();
+  const month = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(shifted.getUTCDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+function getPeriodResetAt(period, now = /* @__PURE__ */ new Date()) {
+  if (period === "alltime") return null;
+  const { year, month, day, weekday } = istDateParts(now);
+  if (period === "daily") {
+    return new Date(Date.UTC(year, month, day + 1) - IST_OFFSET_MINUTES * 6e4);
+  }
+  if (period === "weekly") {
+    const daysSinceMonday = (weekday + 6) % 7;
+    return new Date(Date.UTC(year, month, day - daysSinceMonday + 7) - IST_OFFSET_MINUTES * 6e4);
+  }
+  if (period === "monthly") {
+    return new Date(Date.UTC(year, month + 1, 1) - IST_OFFSET_MINUTES * 6e4);
+  }
+  return null;
+}
+var LEADERBOARD_PERIODS, IST_OFFSET_MINUTES;
+var init_leaderboard_period = __esm({
+  "src/lib/leaderboard-period.ts"() {
+    "use strict";
+    LEADERBOARD_PERIODS = ["daily", "weekly", "monthly", "alltime"];
+    IST_OFFSET_MINUTES = 330;
+  }
+});
+
 // src/lib/study-store.ts
 var study_store_exports = {};
 __export(study_store_exports, {
@@ -59483,6 +59558,14 @@ function ensureClient3() {
   if (!isSupabaseConfigured2()) throw new Error("Supabase not configured on server");
   return getSupabaseAdmin();
 }
+function isGoogleParticipant(participantId) {
+  return participantId.includes(GOOGLE_MARKER);
+}
+function googleUserId(participantId) {
+  const index = participantId.indexOf(GOOGLE_MARKER);
+  if (index < 0) return null;
+  return participantId.slice(index + GOOGLE_MARKER.length) || null;
+}
 async function recordStudyHeartbeat(input) {
   const seconds = Math.min(Math.max(Math.round(input.seconds), 0), 300);
   if (!seconds) return;
@@ -59493,6 +59576,15 @@ async function recordStudyHeartbeat(input) {
     p_seconds: seconds
   });
   if (error) throw error;
+  await recordDailyRollup({
+    participantId: String(input.telegramId),
+    firstName: null,
+    username: null,
+    avatarUrl: null,
+    sessionId: input.sessionId,
+    seconds,
+    isTelegram: true
+  });
 }
 async function recordWebsiteStudyHeartbeat(input) {
   const seconds = Math.min(Math.max(Math.round(input.seconds), 0), 300);
@@ -59509,41 +59601,80 @@ async function recordWebsiteStudyHeartbeat(input) {
       p_seconds: seconds
     })
   });
+  await recordDailyRollup({
+    participantId: visitorId,
+    firstName: visitorName,
+    username: null,
+    avatarUrl: input.avatarUrl,
+    sessionId: input.sessionId,
+    seconds,
+    isTelegram: false
+  });
 }
-async function getLeaderboard(limit = 20, options = {}) {
-  const maxRows = Math.min(limit, 100);
-  const queryLimit = options.googleOnly ? 1e3 : maxRows;
+async function recordDailyRollup(input) {
   try {
-    const queriedRows = await supabaseRequest(`study_leaderboard?select=participant_id,first_name,username,avatar_url,seconds,sessions&order=seconds.desc&limit=${queryLimit}`);
-    const rows = options.googleOnly ? queriedRows.filter((row) => String(row.participant_id).startsWith("web_google_")).slice(0, maxRows) : queriedRows;
-    let profileById = /* @__PURE__ */ new Map();
-    let adminIds = /* @__PURE__ */ new Set();
-    try {
-      const [profiles, admins] = await Promise.all([
-        supabaseRequest("site_access?select=user_id,email&limit=1000"),
-        supabaseRequest("site_admins?select=user_id&limit=1000")
-      ]);
-      profileById = new Map(profiles.map((profile) => [profile.user_id, profile.email.toLowerCase()]));
-      adminIds = new Set(admins.map((admin) => admin.user_id));
-    } catch {
-    }
-    return rows.map((row) => ({
-      telegramId: String(row.participant_id),
+    await supabaseRequest("rpc/record_study_daily", {
+      method: "POST",
+      body: JSON.stringify({
+        p_participant_id: input.participantId,
+        p_first_name: input.firstName,
+        p_username: input.username,
+        p_avatar_url: input.avatarUrl,
+        p_session_id: input.sessionId,
+        p_seconds: input.seconds,
+        p_is_telegram: input.isTelegram
+      })
+    });
+  } catch {
+  }
+}
+async function loadAdminRoles() {
+  let profileById = /* @__PURE__ */ new Map();
+  let adminIds = /* @__PURE__ */ new Set();
+  try {
+    const [profiles, admins] = await Promise.all([
+      supabaseRequest("site_access?select=user_id,email&limit=1000"),
+      supabaseRequest("site_admins?select=user_id&limit=1000")
+    ]);
+    profileById = new Map(profiles.map((profile) => [profile.user_id, profile.email.toLowerCase()]));
+    adminIds = new Set(admins.map((admin) => admin.user_id));
+  } catch {
+  }
+  return { profileById, adminIds };
+}
+function resolveAdminRole(participantId, profileById, adminIds) {
+  const userId = googleUserId(participantId);
+  if (!userId) return null;
+  const email = profileById.get(userId);
+  return email === SUPER_ADMIN_EMAIL ? "super_admin" : adminIds.has(userId) ? "admin" : null;
+}
+function toSummaries(rows, googleOnly, profileById, adminIds) {
+  const filtered = googleOnly ? rows.filter((row) => isGoogleParticipant(String(row.participant_id))) : rows;
+  return filtered.map((row) => {
+    const participantId = String(row.participant_id);
+    return {
+      telegramId: participantId,
       firstName: row.first_name,
       username: row.username,
       avatarUrl: row.avatar_url,
-      adminRole: (() => {
-        const participantId = String(row.participant_id);
-        if (!participantId.startsWith("web_google_")) return null;
-        const userId = participantId.slice("web_google_".length);
-        const email = profileById.get(userId);
-        return email === "shashanksv2009@gmail.com" ? "super_admin" : adminIds.has(userId) ? "admin" : null;
-      })(),
-      seconds: Number(row.seconds),
-      sessions: Number(row.sessions)
-    }));
+      adminRole: resolveAdminRole(participantId, profileById, adminIds),
+      seconds: Number(row.seconds) || 0,
+      sessions: Number(row.sessions) || 0
+    };
+  });
+}
+async function getAllTimeLeaderboard(limit, googleOnly) {
+  const maxRows = Math.min(limit, 100);
+  const queryLimit = googleOnly ? 1e3 : maxRows;
+  try {
+    const queriedRows = await supabaseRequest(
+      `study_leaderboard?select=participant_id,first_name,username,avatar_url,seconds,sessions&order=seconds.desc&limit=${queryLimit}`
+    );
+    const rows = googleOnly ? queriedRows.filter((row) => isGoogleParticipant(String(row.participant_id))).slice(0, maxRows) : queriedRows;
+    const { profileById, adminIds } = await loadAdminRoles();
+    return toSummaries(rows, false, profileById, adminIds);
   } catch {
-    if (options.googleOnly) return [];
+    if (googleOnly) return [];
     const [legacyRows, sessionRows] = await Promise.all([
       supabaseRequest(`study_leaderboard?select=telegram_id,first_name,username,seconds&order=seconds.desc&limit=${maxRows}`),
       supabaseRequest("study_sessions?select=telegram_id")
@@ -59564,11 +59695,216 @@ async function getLeaderboard(limit = 20, options = {}) {
     }));
   }
 }
+async function getPeriodLeaderboardFromDailyRollup(limit, period, googleOnly) {
+  const start = getPeriodStart(period);
+  if (!start) return [];
+  const startDate = getPeriodStartDateString(period);
+  if (!startDate) return [];
+  const rows = await supabaseRequest(
+    `study_daily_totals?select=participant_id,study_date,first_name,username,avatar_url,seconds,session_ids&study_date=gte.${startDate}&order=seconds.desc&limit=${DAILY_MAX_ROWS}`
+  );
+  if (!Array.isArray(rows) || rows.length === 0) return [];
+  const buckets = /* @__PURE__ */ new Map();
+  for (const row of rows) {
+    const participantId = String(row.participant_id);
+    const seconds = Number(row.seconds) || 0;
+    if (!seconds) continue;
+    const dateValue = Date.parse(`${row.study_date}T00:00:00Z`) || 0;
+    let bucket = buckets.get(participantId);
+    if (!bucket) {
+      bucket = {
+        participantId,
+        firstName: row.first_name || "Student",
+        username: row.username ?? null,
+        avatarUrl: row.avatar_url ?? null,
+        seconds: 0,
+        sessionIds: /* @__PURE__ */ new Set(),
+        latestDate: 0
+      };
+      buckets.set(participantId, bucket);
+    }
+    bucket.seconds += seconds;
+    for (const sessionId of row.session_ids ?? []) {
+      if (sessionId) bucket.sessionIds.add(sessionId);
+    }
+    if (dateValue >= bucket.latestDate) {
+      bucket.latestDate = dateValue;
+      if (row.first_name) bucket.firstName = row.first_name;
+      if (row.username) bucket.username = row.username;
+      if (row.avatar_url) bucket.avatarUrl = row.avatar_url;
+    }
+  }
+  const summaries = [...buckets.values()].map((bucket) => ({
+    participant_id: bucket.participantId,
+    first_name: bucket.firstName || "Student",
+    username: bucket.username,
+    avatar_url: bucket.avatarUrl,
+    seconds: bucket.seconds,
+    sessions: bucket.sessionIds.size
+  })).sort((a, b) => b.seconds - a.seconds).slice(0, Math.min(limit, 100));
+  const { profileById, adminIds } = await loadAdminRoles();
+  return toSummaries(summaries, googleOnly, profileById, adminIds);
+}
+async function getPeriodLeaderboardFromSessions(limit, period, googleOnly) {
+  const start = getPeriodStart(period);
+  if (!start) return [];
+  const startIso = start.toISOString();
+  const rows = [];
+  let offset = 0;
+  while (rows.length < DAILY_MAX_ROWS) {
+    const page = await supabaseRequest(
+      `study_sessions?select=participant_id,first_name,username,avatar_url,seconds,session_id,created_at&created_at=gte.${encodeURIComponent(startIso)}&order=created_at.desc&limit=${DAILY_PAGE_SIZE}&offset=${offset}`
+    );
+    if (!Array.isArray(page) || page.length === 0) break;
+    rows.push(...page);
+    if (page.length < DAILY_PAGE_SIZE) break;
+    offset += DAILY_PAGE_SIZE;
+  }
+  const buckets = /* @__PURE__ */ new Map();
+  for (const row of rows) {
+    const participantId = String(row.participant_id);
+    const seconds = Number(row.seconds) || 0;
+    if (!seconds) continue;
+    const createdAt = Date.parse(row.created_at) || 0;
+    let bucket = buckets.get(participantId);
+    if (!bucket) {
+      bucket = {
+        participantId,
+        firstName: row.first_name,
+        username: row.username,
+        avatarUrl: row.avatar_url,
+        seconds: 0,
+        sessionIds: /* @__PURE__ */ new Set(),
+        latestAt: createdAt
+      };
+      buckets.set(participantId, bucket);
+    }
+    bucket.seconds += seconds;
+    if (row.session_id) bucket.sessionIds.add(row.session_id);
+    if (createdAt >= bucket.latestAt) {
+      bucket.latestAt = createdAt;
+      if (row.first_name) bucket.firstName = row.first_name;
+      if (row.username) bucket.username = row.username;
+      if (row.avatar_url) bucket.avatarUrl = row.avatar_url;
+    }
+  }
+  const summaries = [...buckets.values()].map((bucket) => ({
+    participant_id: bucket.participantId,
+    first_name: bucket.firstName || "Student",
+    username: bucket.username,
+    avatar_url: bucket.avatarUrl,
+    seconds: bucket.seconds,
+    sessions: bucket.sessionIds.size
+  })).sort((a, b) => b.seconds - a.seconds).slice(0, Math.min(limit, 100));
+  const { profileById, adminIds } = await loadAdminRoles();
+  return toSummaries(summaries, googleOnly, profileById, adminIds);
+}
+async function getPeriodLeaderboardLegacy(limit, period, googleOnly) {
+  const start = getPeriodStart(period);
+  if (!start) return [];
+  const startDate = getPeriodStartDateString(period);
+  if (!startDate) return [];
+  const [telegramRows, websiteRows] = await Promise.all([
+    supabaseRequest(
+      `study_sessions?select=telegram_id,first_name,username,seconds,session_id&study_date=gte.${startDate}`
+    ),
+    supabaseRequest(
+      `website_study_sessions?select=visitor_id,visitor_name,avatar_url,seconds,session_id&study_date=gte.${startDate}`
+    )
+  ]);
+  const buckets = /* @__PURE__ */ new Map();
+  const upsert = (participantId, firstName, username, avatarUrl, seconds, sessionId) => {
+    let bucket = buckets.get(participantId);
+    if (!bucket) {
+      bucket = {
+        participantId,
+        firstName,
+        username,
+        avatarUrl,
+        seconds: 0,
+        sessionIds: /* @__PURE__ */ new Set()
+      };
+      buckets.set(participantId, bucket);
+    }
+    bucket.seconds += seconds;
+    if (sessionId) bucket.sessionIds.add(sessionId);
+    if (firstName) bucket.firstName = firstName;
+    if (username) bucket.username = username;
+    if (avatarUrl) bucket.avatarUrl = avatarUrl;
+  };
+  for (const row of telegramRows ?? []) {
+    const seconds = Number(row.seconds) || 0;
+    if (!seconds) continue;
+    upsert(
+      `telegram_${row.telegram_id}`,
+      row.first_name || "Student",
+      row.username ?? null,
+      null,
+      seconds,
+      row.session_id ?? null
+    );
+  }
+  for (const row of websiteRows ?? []) {
+    const seconds = Number(row.seconds) || 0;
+    if (!seconds || !row.visitor_id) continue;
+    upsert(
+      `web_${row.visitor_id}`,
+      row.visitor_name || "Website Student",
+      null,
+      row.avatar_url ?? null,
+      seconds,
+      row.session_id ?? null
+    );
+  }
+  const summaries = [...buckets.values()].map((bucket) => ({
+    participant_id: bucket.participantId,
+    first_name: bucket.firstName || "Student",
+    username: bucket.username,
+    avatar_url: bucket.avatarUrl,
+    seconds: bucket.seconds,
+    sessions: bucket.sessionIds.size
+  })).sort((a, b) => b.seconds - a.seconds).slice(0, Math.min(limit, 100));
+  const { profileById, adminIds } = await loadAdminRoles();
+  return toSummaries(summaries, googleOnly, profileById, adminIds);
+}
+async function getPeriodLeaderboard(limit, period, googleOnly) {
+  let lastError = null;
+  try {
+    const rows = await getPeriodLeaderboardFromDailyRollup(limit, period, googleOnly);
+    return rows;
+  } catch (err) {
+    lastError = err;
+  }
+  try {
+    const rows = await getPeriodLeaderboardFromSessions(limit, period, googleOnly);
+    return rows;
+  } catch (err) {
+    lastError = err;
+  }
+  try {
+    return await getPeriodLeaderboardLegacy(limit, period, googleOnly);
+  } catch (err) {
+    lastError = err;
+  }
+  if (googleOnly) return [];
+  throw lastError instanceof Error ? lastError : new Error("Failed to fetch leaderboard");
+}
+async function getLeaderboard(limit = 20, options = {}) {
+  const period = options.period ?? "alltime";
+  if (period === "alltime") return getAllTimeLeaderboard(limit, options.googleOnly === true);
+  return getPeriodLeaderboard(limit, period, options.googleOnly === true);
+}
+var GOOGLE_MARKER, SUPER_ADMIN_EMAIL, DAILY_PAGE_SIZE, DAILY_MAX_ROWS;
 var init_study_store = __esm({
   "src/lib/study-store.ts"() {
     "use strict";
     init_supabase_server();
     init_supabase_rest();
+    init_leaderboard_period();
+    GOOGLE_MARKER = "google_";
+    SUPER_ADMIN_EMAIL = "shashanksv2009@gmail.com";
+    DAILY_PAGE_SIZE = 1e3;
+    DAILY_MAX_ROWS = 5e4;
   }
 });
 
@@ -66948,16 +67284,19 @@ ${text}`);
   });
   tgBot.command("leaderboard", async (ctx) => {
     const { getLeaderboard: getLeaderboard2 } = await Promise.resolve().then(() => (init_study_store(), study_store_exports));
+    const { parseLeaderboardPeriod: parseLeaderboardPeriod2 } = await Promise.resolve().then(() => (init_leaderboard_period(), leaderboard_period_exports));
     try {
-      const rows = await getLeaderboard2(10);
+      const period = parseLeaderboardPeriod2(ctx.message?.text?.split(/\s+/)[1]) ?? "alltime";
+      const rows = await getLeaderboard2(10, { period });
+      const periodLabel = period === "alltime" ? "All Time" : period.charAt(0).toUpperCase() + period.slice(1);
       if (!rows.length) {
-        await ctx.reply("No study activity recorded yet.");
+        await ctx.reply(`No study activity recorded yet for the ${periodLabel.toLowerCase()} leaderboard.`);
         return;
       }
       const text = rows.map(
         (row, index) => `${index + 1}. ${row.firstName}${row.username ? ` (@${row.username})` : ""} \u2014 ${Math.round(row.seconds / 60)} min (${row.sessions} sessions)`
       ).join("\n");
-      await ctx.reply(`\u{1F3C6} Study Leaderboard
+      await ctx.reply(`\u{1F3C6} Study Leaderboard \u2014 ${periodLabel}
 
 ${text}`);
     } catch (err) {
@@ -67166,6 +67505,7 @@ function verifyTelegramInitData(initData, botToken) {
 // src/routes/bot.ts
 init_user_store();
 init_study_store();
+init_leaderboard_period();
 var router4 = (0, import_express4.Router)();
 var processedWebhookUpdates = /* @__PURE__ */ new Map();
 var webhookUpdateTtlMs = 24 * 60 * 60 * 1e3;
@@ -67381,7 +67721,8 @@ router4.get("/study/leaderboard", async (req, res) => {
     const requestedLimit = Number.parseInt(String(req.query.limit ?? "20"), 10);
     const limit = Number.isFinite(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 100) : 20;
     const googleOnly = req.query.googleOnly === "true";
-    res.json(await getLeaderboard(limit, { googleOnly }));
+    const period = parseLeaderboardPeriod(req.query.period) ?? "alltime";
+    res.json(await getLeaderboard(limit, { googleOnly, period }));
   } catch (err) {
     logger.error({ err }, "Failed to fetch study leaderboard");
     res.status(500).json({ error: "Failed to fetch leaderboard" });

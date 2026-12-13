@@ -178,7 +178,12 @@ export interface StudyLeaderboardRow {
   firstName: string;
   /** @nullable */
   username?: string | null;
+  /** @nullable */
+  avatarUrl?: string | null;
+  /** @nullable */
+  adminRole?: 'admin' | 'super_admin' | null;
   seconds: number;
+  sessions?: number;
 }
 
 export interface QuizMeta {
@@ -248,5 +253,11 @@ search?: string;
 export type ListQuizzesParams = {
 page?: number;
 limit?: number;
+};
+
+export type GetStudyLeaderboardParams = {
+limit?: number;
+googleOnly?: boolean;
+period?: 'daily' | 'weekly' | 'monthly' | 'alltime';
 };
 

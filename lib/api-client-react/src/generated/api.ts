@@ -26,6 +26,7 @@ import type {
   AuthResponse,
   Course,
   ErrorResponse,
+  GetStudyLeaderboardParams,
   HealthStatus,
   ListQuizzesParams,
   ListSessionsParams,
@@ -1105,20 +1106,27 @@ export const useRecordStudyHeartbeat = <TError = ErrorType<ErrorResponse>,
       return useMutation(getRecordStudyHeartbeatMutationOptions(options));
     }
 
-export const getGetStudyLeaderboardUrl = () => {
+export const getGetStudyLeaderboardUrl = (params?: GetStudyLeaderboardParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/bot/study/leaderboard`
+  return stringifiedParams.length > 0 ? `/api/bot/study/leaderboard?${stringifiedParams}` : `/api/bot/study/leaderboard`
 }
 
 /**
  * @summary Get the study-time leaderboard
  */
-export const getStudyLeaderboard = async ( options?: RequestInit): Promise<StudyLeaderboardRow[]> => {
+export const getStudyLeaderboard = async (params?: GetStudyLeaderboardParams, options?: RequestInit): Promise<StudyLeaderboardRow[]> => {
 
-  return customFetch<StudyLeaderboardRow[]>(getGetStudyLeaderboardUrl(),
+  return customFetch<StudyLeaderboardRow[]>(getGetStudyLeaderboardUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1131,23 +1139,23 @@ export const getStudyLeaderboard = async ( options?: RequestInit): Promise<Study
 
 
 
-export const getGetStudyLeaderboardQueryKey = () => {
+export const getGetStudyLeaderboardQueryKey = (params?: GetStudyLeaderboardParams,) => {
     return [
-    `/api/bot/study/leaderboard`
+    `/api/bot/study/leaderboard`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetStudyLeaderboardQueryOptions = <TData = Awaited<ReturnType<typeof getStudyLeaderboard>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudyLeaderboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetStudyLeaderboardQueryOptions = <TData = Awaited<ReturnType<typeof getStudyLeaderboard>>, TError = ErrorType<unknown>>(params?: GetStudyLeaderboardParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudyLeaderboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetStudyLeaderboardQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetStudyLeaderboardQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStudyLeaderboard>>> = ({ signal }) => getStudyLeaderboard({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStudyLeaderboard>>> = ({ signal }) => getStudyLeaderboard(params, { signal, ...requestOptions });
 
 
 
@@ -1165,11 +1173,11 @@ export type GetStudyLeaderboardQueryError = ErrorType<unknown>
  */
 
 export function useGetStudyLeaderboard<TData = Awaited<ReturnType<typeof getStudyLeaderboard>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudyLeaderboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ params?: GetStudyLeaderboardParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudyLeaderboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetStudyLeaderboardQueryOptions(options)
+  const queryOptions = getGetStudyLeaderboardQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

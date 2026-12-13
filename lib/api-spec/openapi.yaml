@@ -377,6 +377,30 @@ paths:
       operationId: getStudyLeaderboard
       tags: [study]
       summary: Get the study-time leaderboard
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of rows to return (1-100)
+          schema:
+            type: integer
+        - name: googleOnly
+          in: query
+          required: false
+          description: Only include signed-in website participants
+          schema:
+            type: boolean
+        - name: period
+          in: query
+          required: false
+          description: >
+            Leaderboard window. All windows use Indian Standard Time (UTC+05:30).
+            "daily" resets at 00:00 IST, "weekly" resets Monday 00:00 IST,
+            "monthly" resets on the 1st at 00:00 IST, "alltime" has no reset.
+          schema:
+            type: string
+            enum: [daily, weekly, monthly, alltime]
+            default: alltime
       responses:
         "200":
           description: Ranked study-time users
@@ -818,7 +842,14 @@ components:
           type: string
         username:
           type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        adminRole:
+          type: ["string", "null"]
+          enum: [admin, super_admin, null]
         seconds:
+          type: integer
+        sessions:
           type: integer
       required:
         - telegramId

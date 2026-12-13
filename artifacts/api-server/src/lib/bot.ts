@@ -295,13 +295,16 @@ export function initBot(): Telegraf | null {
 
   tgBot.command("leaderboard", async (ctx) => {
     const { getLeaderboard } = await import("./study-store");
+    const { parseLeaderboardPeriod } = await import("./leaderboard-period");
     try {
-      const rows = await getLeaderboard(10);
-      if (!rows.length) { await ctx.reply("No study activity recorded yet."); return; }
+      const period = parseLeaderboardPeriod(ctx.message?.text?.split(/\s+/)[1]) ?? "alltime";
+      const rows = await getLeaderboard(10, { period });
+      const periodLabel = period === "alltime" ? "All Time" : period.charAt(0).toUpperCase() + period.slice(1);
+      if (!rows.length) { await ctx.reply(`No study activity recorded yet for the ${periodLabel.toLowerCase()} leaderboard.`); return; }
       const text = rows.map((row, index) =>
         `${index + 1}. ${row.firstName}${row.username ? ` (@${row.username})` : ""} — ${Math.round(row.seconds / 60)} min (${row.sessions} sessions)`,
       ).join("\n");
-      await ctx.reply(`🏆 Study Leaderboard\n\n${text}`);
+      await ctx.reply(`🏆 Study Leaderboard — ${periodLabel}\n\n${text}`);
     } catch (err) {
       logger.error({ err }, "Error in /leaderboard handler");
       await ctx.reply("⚠️ Leaderboard is temporarily unavailable. Please try again later.");

@@ -10,6 +10,7 @@ import {
   getStats,
 } from "../lib/user-store";
 import { recordStudyHeartbeat, recordWebsiteStudyHeartbeat, getLeaderboard } from "../lib/study-store";
+import { parseLeaderboardPeriod } from "../lib/leaderboard-period";
 import { getSiteIdentity } from "./site-access";
 
 const router = Router();
@@ -270,7 +271,8 @@ router.get("/study/leaderboard", async (req: Request, res: Response): Promise<vo
     const requestedLimit = Number.parseInt(String(req.query.limit ?? "20"), 10);
     const limit = Number.isFinite(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 100) : 20;
     const googleOnly = req.query.googleOnly === "true";
-    res.json(await getLeaderboard(limit, { googleOnly }));
+    const period = parseLeaderboardPeriod(req.query.period) ?? "alltime";
+    res.json(await getLeaderboard(limit, { googleOnly, period }));
   } catch (err) {
     logger.error({ err }, "Failed to fetch study leaderboard");
     res.status(500).json({ error: "Failed to fetch leaderboard" });

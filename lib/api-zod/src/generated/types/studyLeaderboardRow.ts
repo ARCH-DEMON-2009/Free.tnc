@@ -11,5 +11,10 @@ export interface StudyLeaderboardRow {
   firstName: string;
   /** @nullable */
   username?: string | null;
+  /** @nullable */
+  avatarUrl?: string | null;
+  /** @nullable */
+  adminRole?: 'admin' | 'super_admin' | null;
   seconds: number;
+  sessions?: number;
 }

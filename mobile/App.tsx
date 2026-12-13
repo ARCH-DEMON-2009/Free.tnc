@@ -52,6 +52,13 @@ type Lesson = {
   subjectId?: string;
 };
 type RankRow = { telegramId: string; firstName: string; seconds: number; sessions: number };
+type LeaderboardPeriod = 'daily' | 'weekly' | 'monthly' | 'alltime';
+const LEADERBOARD_PERIODS: Array<{ id: LeaderboardPeriod; label: string }> = [
+  { id: 'daily', label: 'DAILY' },
+  { id: 'weekly', label: 'WEEKLY' },
+  { id: 'monthly', label: 'MONTHLY' },
+  { id: 'alltime', label: 'ALL TIME' },
+];
 type User = { id: string; name: string; platform: string; firstSeen: string; lastSeen: string; isBlocked: boolean; blockedReason?: string | null };
 type MobileStats = { installs: number; opensToday: number; opensWeek: number; opensTotal: number; activeToday: number; lessonsCompleted: number };
 type Screen = 'home' | 'courses' | 'subjects' | 'lessons' | 'notes' | 'leaderboard' | 'profile' | 'lesson' | 'admin' | 'adminLogin';
@@ -121,6 +128,7 @@ export default function App() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [notes, setNotes] = useState<Lesson[]>([]);
   const [leaderboard, setLeaderboard] = useState<RankRow[]>([]);
+  const [leaderboardPeriod, setLeaderboardPeriod] = useState<LeaderboardPeriod>('daily');
   const [course, setCourse] = useState<Course | null>(null);
   const [subject, setSubject] = useState<Subject | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
@@ -231,10 +239,10 @@ export default function App() {
     }
     if (screen === 'leaderboard') {
       setLoading(true);
-      void request<RankRow[]>('/api/bot/study/leaderboard?limit=100').then(setLeaderboard).catch(() => setLeaderboard([])).finally(() => setLoading(false));
+      void request<RankRow[]>(`/api/bot/study/leaderboard?limit=100&period=${leaderboardPeriod}`).then(setLeaderboard).catch(() => setLeaderboard([])).finally(() => setLoading(false));
     }
     if (screen === 'admin' && adminToken) void loadAdmin();
-  }, [screen, adminToken]);
+  }, [screen, adminToken, leaderboardPeriod]);
 
   async function loadAdmin() {
     const headers = { 'x-admin-token': adminToken };
@@ -430,6 +438,8 @@ export default function App() {
         </>}
         {screen === 'leaderboard' && <>
           <View style={styles.rankIntro}><Text style={styles.rankTitle}>The study circle</Text><Text style={styles.rankSub}>Consistency, counted in focused time.</Text></View>
+          <View style={styles.segment}>{LEADERBOARD_PERIODS.map((period) => <Pressable key={period.id} onPress={() => setLeaderboardPeriod(period.id)}><Text style={leaderboardPeriod === period.id ? styles.segmentActive : styles.segmentOther}>{period.label}</Text></Pressable>)}</View>
+          <Text style={styles.rankHint}>{leaderboardPeriod === 'daily' ? 'Today · resets 00:00 IST' : leaderboardPeriod === 'weekly' ? 'This week · resets Monday 00:00 IST' : leaderboardPeriod === 'monthly' ? 'This month · resets on the 1st, 00:00 IST' : 'Lifetime study totals'}</Text>
           {leaderboard.map((row, index) => <View key={row.telegramId} style={[styles.rankRow, index === 0 && styles.rankFirst]}><Text style={styles.rankNumber}>{String(index + 1).padStart(2, '0')}</Text><View style={styles.rankAvatar}><Text style={styles.rankInitial}>{row.firstName?.slice(0, 1).toUpperCase() || 'S'}</Text></View><View style={styles.rowCopy}><Text style={styles.rowTitle}>{row.firstName || 'Student'}{row.firstName === name ? '  YOU' : ''}</Text><Text style={styles.rowMeta}>{row.sessions} study sessions</Text></View><Text style={styles.rankTime}>{formatTime(row.seconds)}</Text></View>)}
           {!loading && !leaderboard.length && <EmptyState label="No study time recorded yet. Complete a lesson to get started." />}
           <Pressable style={styles.outlineButton} onPress={() => setScreen('courses')}><Text style={styles.outlineText}>Start a lecture  →</Text></Pressable>
@@ -603,6 +613,7 @@ const styles = StyleSheet.create({
   rankIntro: { backgroundColor: COLORS.green, padding: 20, marginBottom: 12 },
   rankTitle: { color: COLORS.white, fontSize: 22, fontWeight: '800' },
   rankSub: { color: '#CDE2D9', fontSize: 12, marginTop: 5 },
+  rankHint: { color: COLORS.muted, fontSize: 11, marginBottom: 10 },
   rankRow: { minHeight: 70, flexDirection: 'row', alignItems: 'center', gap: 11, borderBottomWidth: 1, borderColor: COLORS.line },
   rankFirst: { backgroundColor: '#F1F4EC' },
   rankNumber: { color: COLORS.gold, fontWeight: '900', fontSize: 12, width: 24 },
