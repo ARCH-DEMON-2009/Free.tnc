@@ -14,19 +14,23 @@
   ],
   "codeChecks": [
     {
-      "name": "TypeCheck",
-      "command": "pnpm run typecheck"
+      "name": "Typecheck Web App",
+      "command": "pnpm --filter @workspace/tnc-web run typecheck"
     }
   ],
   "buildSteps": [
     {
-      "name": "Build Project",
-      "command": "pnpm run build"
+      "name": "Build Web App",
+      "command": "PORT=10000 BASE_PATH=/ pnpm --filter @workspace/tnc-web run build"
+    },
+    {
+      "name": "Build API Server",
+      "command": "pnpm --filter @workspace/api-server run build"
     }
   ],
   "runStep": [
     {
-      "name": "Run Dev Server",
+      "name": "Run Dev Servers",
       "command": "PORT=8080 pnpm --filter @workspace/api-server run dev & PORT=4000 BASE_PATH=/ pnpm --filter @workspace/tnc-web run dev",
       "port": 4000
     }
