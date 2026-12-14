@@ -55,16 +55,12 @@ function googleUserId(participantId: string): string | null {
 }
 
 /**
- * The all-time leaderboard view prefixes website rows with `web_` and Telegram
- * rows with `telegram_`. Stripping that prefix gives the raw participant id
- * that the daily rollup stores, so the same person keeps one row key on every
- * leaderboard tab.
+ * Every leaderboard source (the all-time `study_leaderboard` view, the daily
+ * rollup table and the raw study sessions) reports the same participant id
+ * for the same person: the `record_study_daily` RPC reuses the participant id
+ * that is already stored in `study_sessions`, so a user keeps one row key on
+ * every leaderboard tab.
  */
-function canonicalParticipantId(participantId: string): string {
-  if (participantId.startsWith("web_")) return participantId.slice("web_".length);
-  if (participantId.startsWith("telegram_")) return participantId.slice("telegram_".length);
-  return participantId;
-}
 
 export async function recordStudyHeartbeat(input: {
   telegramId: number;

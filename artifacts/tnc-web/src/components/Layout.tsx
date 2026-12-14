@@ -13,8 +13,8 @@ interface LayoutProps {
 }
 
 const SUPPORT_URL = "https://t.me/Zxkaihelpbot";
-const CHANNEL_URL = "https://t.me/+UHxgL3Zfnks2NTRl";
-const CHANNEL_BACKUP_URL = "https://t.me/+P4WnXFrrtn85MzU9";
+const CHANNEL_URL = "https://t.me/+P4WnXFrrtn85MzU9";
+const CHANNEL_BACKUP_URL = "https://t.me/+UHxgL3Zfnks2NTRl";
 const TEST_SITE_URL = "https://test.tncnursing.site/tnc-tests/";
 
 type NavItem =

@@ -59,7 +59,8 @@ export function getPeriodStartDateString(period: LeaderboardPeriod, now: Date = 
   return `${year}-${month}-${day}`;
 }
 
-export function getPeriodResetAt(period: LeaderboardPeriod, now: Date = new Date()): Date | null {  if (period === "alltime") return null;
+export function getPeriodResetAt(period: LeaderboardPeriod, now: Date = new Date()): Date | null {
+  if (period === "alltime") return null;
   const { year, month, day, weekday } = istDateParts(now);
   if (period === "daily") {
     return new Date(Date.UTC(year, month, day + 1) - IST_OFFSET_MINUTES * 60_000);
