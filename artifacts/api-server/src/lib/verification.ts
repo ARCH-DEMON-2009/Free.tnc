@@ -244,13 +244,14 @@ export async function completeStep(rawToken: string): Promise<StepResult> {
   const completedSteps = session.completed_steps + 1;
   const isLast = completedSteps >= session.required_steps;
 
+  // Increment progress but keep the session 'in_progress'. The redeem RPC is the
+  // single point that flips it to 'completed' and grants the entitlement, so it
+  // must still see status='in_progress' here.
   const { data: updated, error: updateError } = await getSupabaseAdmin()
     .from("verification_sessions")
     .update({
       completed_steps: completedSteps,
-      current_step: isLast ? session.current_step : session.current_step + 1,
-      status: isLast ? "completed" : "in_progress",
-      completed_at: isLast ? new Date().toISOString() : null,
+      current_step: session.current_step + 1,
     })
     .eq("id", session.id)
     .eq("status", "in_progress")
@@ -260,6 +261,11 @@ export async function completeStep(rawToken: string): Promise<StepResult> {
   if (!updated) return { ok: false, error: "SESSION_NOT_ACTIVE" };
 
   if (isLast) {
+    // All steps done — atomically redeem the session into an access entitlement.
+    const finalize = await finalizeSession(session.user_id, session.id);
+    if (!finalize.ok) {
+      logger.error({ err: finalize.error, sessionId: session.id }, "Verification finalize failed after last step");
+    }
     return { ok: true, session: updated as VerificationSession, completed: true };
   }
 

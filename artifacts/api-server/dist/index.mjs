@@ -50455,13 +50455,15 @@ async function completeStep(rawToken) {
   const isLast = completedSteps >= session.required_steps;
   const { data: updated, error: updateError } = await getSupabaseAdmin().from("verification_sessions").update({
     completed_steps: completedSteps,
-    current_step: isLast ? session.current_step : session.current_step + 1,
-    status: isLast ? "completed" : "in_progress",
-    completed_at: isLast ? (/* @__PURE__ */ new Date()).toISOString() : null
+    current_step: session.current_step + 1
   }).eq("id", session.id).eq("status", "in_progress").select("*").maybeSingle();
   if (updateError) throw updateError;
   if (!updated) return { ok: false, error: "SESSION_NOT_ACTIVE" };
   if (isLast) {
+    const finalize = await finalizeSession(session.user_id, session.id);
+    if (!finalize.ok) {
+      logger.error({ err: finalize.error, sessionId: session.id }, "Verification finalize failed after last step");
+    }
     return { ok: true, session: updated, completed: true };
   }
   const { data: tier } = await getSupabaseAdmin().from("verification_tiers").select("*").eq("id", session.tier_id).maybeSingle();

@@ -49,7 +49,12 @@ export default function VerifyPage() {
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
   const [sessionState, setSessionState] = useState<SessionState | null>(null);
-  const [sessionLoading, setSessionLoading] = useState(false);
+  // Start in the loading state when we arrived here with a session id (returned
+  // from a verification step) so the page never flashes the retry view before
+  // the session record has been fetched.
+  const [sessionLoading, setSessionLoading] = useState(
+    () => Boolean(new URLSearchParams(window.location.search).get("session")),
+  );
   const [justVerified, setJustVerified] = useState<string | null>(null);
 
   const params = new URLSearchParams(window.location.search);
@@ -150,8 +155,33 @@ export default function VerifyPage() {
     }
   }
 
-  if (loading || tiersLoading) return <PageLoader />;
+  if (loading) return <PageLoader />;
   if (!session) return <PageLoader />;
+
+  // Session mode (the user was redirected back from a verification step).
+  // Wait for the session record; if it cannot be loaded, offer a retry instead
+  // of hanging on the loader.
+  if (sessionIdParam && !doneParam && !sessionState) {
+    if (sessionLoading) return <PageLoader />;
+    return (
+      <main className="flex min-h-[80vh] items-center justify-center bg-slate-50 px-4 py-12">
+        <section className="w-full max-w-lg border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <p className="text-sm leading-6 text-slate-600">{error || "We couldn't load your verification progress."}</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <button type="button" onClick={() => void loadSession(sessionIdParam)} className="inline-flex items-center gap-2 bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900">
+              <RefreshCw size={15} /> Try again
+            </button>
+            <button type="button" onClick={() => { setSessionState(null); void loadTiers(); }} className="inline-flex items-center gap-2 border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              Choose another option
+            </button>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  // Tier picker mode: wait for the tier list before rendering the picker.
+  if (!sessionIdParam && tiersLoading) return <PageLoader />;
 
   // Success view.
   if (doneParam || sessionState?.status === "completed" || justVerified) {
