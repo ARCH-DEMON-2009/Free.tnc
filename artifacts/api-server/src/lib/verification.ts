@@ -58,7 +58,7 @@ function generateToken(): string {
 }
 
 function publicBaseUrl(): string {
-  const configured = process.env.PUBLIC_BASE_URL ?? process.env.RENDER_URL ?? process.env.APP_URL;
+  const configured = process.env.PUBLIC_BASE_URL ?? process.env.PUBLIC_APP_URL ?? process.env.RENDER_URL ?? process.env.APP_URL;
   if (configured) return configured.replace(/\/+$/, "");
   return "";
 }

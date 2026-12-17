@@ -50357,7 +50357,7 @@ function generateToken() {
   return randomBytes2(STEP_TOKEN_BYTES).toString("base64url");
 }
 function publicBaseUrl() {
-  const configured = process.env.PUBLIC_BASE_URL ?? process.env.RENDER_URL ?? process.env.APP_URL;
+  const configured = process.env.PUBLIC_BASE_URL ?? process.env.PUBLIC_APP_URL ?? process.env.RENDER_URL ?? process.env.APP_URL;
   if (configured) return configured.replace(/\/+$/, "");
   return "";
 }
@@ -68422,7 +68422,7 @@ router6.get("/verification/step/:token", async (req, res) => {
   const token = req.params.token;
   try {
     const result = await completeStep(token);
-    const base = process.env.PUBLIC_BASE_URL ?? process.env.RENDER_URL ?? "";
+    const base = process.env.PUBLIC_BASE_URL ?? process.env.PUBLIC_APP_URL ?? process.env.RENDER_URL ?? "";
     const frontendBase = base.replace(/\/+$/, "");
     if (!result.ok) {
       const code = result.error ?? "INVALID_TOKEN";
@@ -68439,7 +68439,7 @@ router6.get("/verification/step/:token", async (req, res) => {
       res.redirect(302, `${frontendBase}/verify?error=UNKNOWN`);
     }
   } catch {
-    const base = process.env.PUBLIC_BASE_URL ?? process.env.RENDER_URL ?? "";
+    const base = process.env.PUBLIC_BASE_URL ?? process.env.PUBLIC_APP_URL ?? process.env.RENDER_URL ?? "";
     res.redirect(302, `${base.replace(/\/+$/, "")}/verify?error=INTERNAL`);
   }
 });

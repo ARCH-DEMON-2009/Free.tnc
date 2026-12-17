@@ -59,3 +59,7 @@ services:
         sync: false
       - key: PUBLIC_APP_URL
         value: https://courses.tncnursing.site
+      - key: PUBLIC_BASE_URL
+        value: https://courses.tncnursing.site   # base URL for verification step links
+      - key: VPLINK_API_KEY
+        sync: false           # server-only secret; set manually in the Render dashboard
