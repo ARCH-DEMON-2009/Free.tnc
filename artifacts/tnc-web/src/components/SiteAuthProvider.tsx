@@ -22,6 +22,13 @@ export interface SiteAccessStatus {
   blockedReason: string | null;
   batchAccess?: SiteBatchAccess;
   isAdmin: boolean;
+  banned: boolean;
+  membershipType: "free" | "premium";
+  premiumActive: boolean;
+  premiumExpiresAt: string | null;
+  accountStatus: "active" | "banned";
+  hasValidVerification: boolean;
+  verificationExpiresAt: string | null;
 }
 
 interface SiteAuthContextValue {
@@ -143,6 +150,20 @@ export function SiteAuthProvider({ children }: { children: ReactNode }) {
     const timer = window.setTimeout(() => void loadAccess(session), remaining + 250);
     return () => window.clearTimeout(timer);
   }, [access?.approvedUntil, access?.status, session]);
+
+  // Refresh access automatically when a free verification or premium period ends.
+  useEffect(() => {
+    if (!session) return;
+    const expiry = access?.verificationExpiresAt ?? access?.premiumExpiresAt ?? null;
+    if (!expiry) return;
+    const remaining = Date.parse(expiry) - Date.now();
+    if (remaining <= 0) {
+      void loadAccess(session);
+      return;
+    }
+    const timer = window.setTimeout(() => void loadAccess(session), remaining + 250);
+    return () => window.clearTimeout(timer);
+  }, [access?.verificationExpiresAt, access?.premiumExpiresAt, session]);
 
   async function refreshAccess(): Promise<void> {
     await loadAccess(session);

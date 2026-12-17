@@ -31,6 +31,7 @@ import { initializeVisitorIdentity } from "@/lib/visitor-identity";
 import SiteLoginPage from "@/pages/site-login";
 import OAuthCallbackPage from "@/pages/oauth-callback";
 import OAuthConsentPage from "@/pages/oauth-consent";
+import VerifyPage from "@/pages/verify";
 import { SiteAuthProvider } from "@/components/SiteAuthProvider";
 import ProtectedSitePage from "@/components/ProtectedSitePage";
 import { setAuthTokenGetter } from "@/lib/api-client/custom-fetch";
@@ -112,6 +113,7 @@ function Router() {
       <Route path="/" component={HomePage} />
       <Route path="/courses" component={CoursesPage} />
       <Route path="/login" component={SiteLoginPage} />
+      <Route path="/verify" component={VerifyPage} />
       <Route path="/auth/callback" component={OAuthCallbackPage} />
       <Route path="/oauth/consent" component={OAuthConsentPage} />
       <Route path="/courses/:courseId/subjects/:subjectId"><ProtectedSitePage><SubjectDetailPage /></ProtectedSitePage></Route>

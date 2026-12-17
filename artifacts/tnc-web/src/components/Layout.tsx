@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, Video, FileText, Home, LogOut, Shield, Menu, X, ChevronRight, Brain, Trophy, Maximize2, Minimize2, MessageCircle, Send, History, Moon, Sun, Snowflake, ListChecks, BarChart3 } from "lucide-react";
+import { BookOpen, Video, FileText, Home, LogOut, Shield, Menu, X, ChevronRight, Brain, Trophy, Maximize2, Minimize2, MessageCircle, Send, History, Moon, Sun, Snowflake, ListChecks, BarChart3, Crown } from "lucide-react";
 import { getUser, isAdmin, clearAdminToken } from "@/lib/auth";
 import { getTelegramUser, isTelegramWebApp, openExternalLink, openTelegramLink } from "@/lib/telegram";
 import TncLoginPrompt from "@/components/TncLoginPrompt";
@@ -43,6 +43,21 @@ function getGreeting(): string {
   if (hour < 17) return "Good afternoon";
   if (hour < 21) return "Good evening";
   return "Good night";
+}
+
+function PremiumBadge() {
+  const { access } = useSiteAuth();
+  if (!access?.premiumActive) return null;
+  return (
+    <span
+      className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-400/15 px-2.5 py-1 text-xs font-bold text-amber-300"
+      title={access.premiumExpiresAt ? `Premium until ${new Date(access.premiumExpiresAt).toLocaleString()}` : "Premium membership"}
+      data-testid="badge-premium"
+    >
+      <Crown size={13} />
+      Premium
+    </span>
+  );
 }
 
 function VisitorGreeting() {
@@ -222,6 +237,7 @@ export default function Layout({ children }: LayoutProps) {
               >
                 <Snowflake size={16} />
               </button>
+              <PremiumBadge />
               {admin ? (
                 <>
                   <Link

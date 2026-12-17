@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Check, Clock3, LogOut, RefreshCw, Search, Shield, ShieldOff, Users, X } from "lucide-react";
+import { BookOpen, Check, Clock3, Crown, LogOut, RefreshCw, Search, Shield, ShieldOff, Users, X } from "lucide-react";
 import { useSiteAuth, type SiteAccessStatus } from "@/components/SiteAuthProvider";
 import { customFetch } from "@/lib/api-client/custom-fetch";
+import TierManager from "@/components/admin/TierManager";
+import VerificationAnalytics from "@/components/admin/VerificationAnalytics";
+import AuditLogs from "@/components/admin/AuditLogs";
 
 type AdminAccessUser = SiteAccessStatus & {
   reviewedAt: string | null;
@@ -9,7 +12,24 @@ type AdminAccessUser = SiteAccessStatus & {
   statusBeforeBlock: "pending" | "approved" | "denied";
   batches?: Array<{ courseId: string; courseName: string }>;
   allBatches?: boolean;
+  membershipType: "free" | "premium";
+  premiumExpiresAt: string | null;
+  accountStatus: "active" | "banned";
+  banned: boolean;
 };
+
+type AdminTab = "users" | "tiers" | "analytics" | "audit";
+
+interface MembershipStats {
+  total: number;
+  free: number;
+  premium: number;
+  pending: number;
+  rejected: number;
+  banned: number;
+  activeVerifications: number;
+  expiredVerifications: number;
+}
 
 interface BatchOption {
   rowId: string;
@@ -103,6 +123,10 @@ function UserDetailsPanel({ user }: { user: AdminAccessUser }) {
     ["Denial reason", user.denialReason ?? "—"],
     ["Block reason", user.blockedReason ?? "—"],
     ["Block expires", user.blockedUntil ? new Date(user.blockedUntil).toLocaleString() : user.status === "blocked" ? "Permanent" : "—"],
+    ["Membership", user.membershipType === "premium" ? "Premium" : "Free"],
+    ["Premium expires", user.premiumExpiresAt ? new Date(user.premiumExpiresAt).toLocaleString() : user.membershipType === "premium" ? "Never" : "—"],
+    ["Account status", user.banned ? "Banned" : "Active"],
+    ["Verification", user.hasValidVerification ? `Valid until ${user.verificationExpiresAt ? new Date(user.verificationExpiresAt).toLocaleString() : "?"}` : "None / expired"],
   ];
 
   return (
@@ -145,6 +169,56 @@ export default function SiteAdminPage() {
   const [batchScope, setBatchScope] = useState<"all" | "specific">("all");
   const [selectedBatchIds, setSelectedBatchIds] = useState<string[]>([]);
   const [batchSearch, setBatchSearch] = useState("");
+  const [activeTab, setActiveTab] = useState<AdminTab>("users");
+  const [membershipStats, setMembershipStats] = useState<MembershipStats | null>(null);
+  const [premiumHours, setPremiumHours] = useState("720");
+  const [premiumPermanent, setPremiumPermanent] = useState(true);
+  const [extendHours, setExtendHours] = useState("12");
+
+  async function refreshMembershipStats() {
+    try {
+      setMembershipStats(await customFetch<MembershipStats>("/api/admin/membership/stats"));
+    } catch {
+      setMembershipStats(null);
+    }
+  }
+
+  useEffect(() => { void refreshMembershipStats(); }, []);
+
+  async function membershipAction(userId: string, action: "premium" | "free" | "reset-verification" | "revoke-verification" | "extend-verification") {
+    setBusyId(userId);
+    setError("");
+    setNotice("");
+    try {
+      if (action === "premium") {
+        await customFetch(`/api/admin/membership/users/${encodeURIComponent(userId)}/premium`, {
+          method: "POST",
+          body: JSON.stringify({ durationHours: premiumPermanent ? null : Number(premiumHours) }),
+        });
+        setNotice("Membership upgraded to Premium.");
+      } else if (action === "free") {
+        await customFetch(`/api/admin/membership/users/${encodeURIComponent(userId)}/free`, { method: "POST" });
+        setNotice("Membership downgraded to Free.");
+      } else if (action === "reset-verification") {
+        await customFetch(`/api/admin/membership/users/${encodeURIComponent(userId)}/reset-verification`, { method: "POST" });
+        setNotice("Verification reset.");
+      } else if (action === "revoke-verification") {
+        await customFetch(`/api/admin/membership/users/${encodeURIComponent(userId)}/revoke-verification`, { method: "POST" });
+        setNotice("Verification revoked.");
+      } else {
+        await customFetch(`/api/admin/membership/users/${encodeURIComponent(userId)}/extend-verification`, {
+          method: "POST",
+          body: JSON.stringify({ hours: Number(extendHours) }),
+        });
+        setNotice("Verification extended.");
+      }
+      await Promise.all([refresh(), refreshMembershipStats()]);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Membership action failed.");
+    } finally {
+      setBusyId("");
+    }
+  }
 
   async function refreshBatches() {
     try {
@@ -293,11 +367,44 @@ export default function SiteAdminPage() {
         <div className="flex items-center gap-3"><div className="flex h-9 w-9 items-center justify-center bg-emerald-800 text-white"><Shield size={18} /></div><div><h1 className="font-black">Site access</h1><p className="text-xs text-slate-500">{access.email}</p></div></div>
         <div className="flex items-center gap-3"><button onClick={() => void refresh()} title="Refresh requests" aria-label="Refresh requests" className="p-2 text-slate-600 hover:bg-slate-100"><RefreshCw size={17} /></button><button onClick={() => void signOut()} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-950"><LogOut size={16} /> Sign out</button></div>
       </header>
+      <nav className="border-b border-slate-200 bg-white px-4 sm:px-8" aria-label="Admin sections">
+        <div className="mx-auto flex max-w-6xl gap-1">
+          {([
+            ["users", "Users"],
+            ["tiers", "Verification tiers"],
+            ["analytics", "Analytics"],
+            ["audit", "Audit logs"],
+          ] as Array<[AdminTab, string]>).map(([tab, label]) => (
+            <button key={tab} onClick={() => setActiveTab(tab)} className={`border-b-2 px-3 py-3 text-sm font-semibold ${activeTab === tab ? "border-emerald-800 text-emerald-900" : "border-transparent text-slate-500 hover:text-slate-900"}`}>{label}</button>
+          ))}
+        </div>
+      </nav>
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
+        {activeTab !== "users" && (
+          <div className="border border-slate-200 bg-white p-5">
+            {activeTab === "tiers" && <TierManager />}
+            {activeTab === "analytics" && <VerificationAnalytics />}
+            {activeTab === "audit" && <AuditLogs />}
+          </div>
+        )}
+        {activeTab === "users" && <>
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-300 pb-4">
           <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">Access management</p><h2 className="mt-1 text-2xl font-black">Google account requests</h2></div>
           <nav className="flex flex-wrap gap-1" aria-label="Filter users by access status">{FILTERS.map((status) => <button key={status} onClick={() => setFilter(status)} className={`border-b-2 px-3 py-2 text-sm font-semibold capitalize ${filter === status ? "border-emerald-800 text-emerald-900" : "border-transparent text-slate-500 hover:text-slate-900"}`}>{status}</button>)}</nav>
         </div>
+        <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Membership totals">
+          {([
+            ["Free members", membershipStats?.free],
+            ["Premium members", membershipStats?.premium],
+            ["Active verifications", membershipStats?.activeVerifications],
+            ["Banned", membershipStats?.banned],
+          ] as Array<[string, number | undefined]>).map(([label, value]) => (
+            <div key={label} className="border border-slate-200 bg-white p-3 sm:p-4">
+              <span className="block text-xl font-black text-slate-900">{value ?? "—"}</span>
+              <span className="block truncate text-xs text-slate-500">{label}</span>
+            </div>
+          ))}
+        </section>
         <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="User access totals">
           {([
             ["Total users", stats?.total, Users, "text-slate-800", "bg-slate-100"],
@@ -338,8 +445,8 @@ export default function SiteAdminPage() {
             {visibleUsers.map((user) => <article key={user.userId} className="px-4 py-5 sm:px-6">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                 {user.avatarUrl ? <button type="button" onClick={() => setZoomedProfile({ url: user.avatarUrl!, name: user.displayName || user.email })} aria-label={`Zoom ${user.displayName || user.email}'s profile picture`} className="h-12 w-12 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"><img src={user.avatarUrl} alt={`${user.displayName || user.email} profile`} referrerPolicy="no-referrer" className="h-full w-full rounded-full object-cover" loading="lazy" /></button> : <div aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-900">{(user.displayName || user.email).slice(0, 1).toUpperCase()}</div>}
-                <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="break-all font-bold">{user.displayName || user.email}</h3><span className="break-all text-sm text-slate-600">{user.displayName ? user.email : ""}</span><span className={`px-2 py-1 text-xs font-bold uppercase ${user.status === "approved" ? "bg-emerald-100 text-emerald-800" : user.status === "denied" || user.status === "blocked" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}`}>{user.status}</span>{user.adminRole && <span className="bg-blue-100 px-2 py-1 text-xs font-bold uppercase text-blue-800">{user.adminRole.replace("_", " ")}</span>}</div><p className="mt-1 text-xs text-slate-500">Requested {new Date(user.requestedAt).toLocaleString()}</p>{user.status === "approved" && <p className="mt-2 text-xs text-emerald-800">{user.approvedUntil ? `Approved until ${new Date(user.approvedUntil).toLocaleString()}` : "Permanent approval"}</p>}{user.status === "approved" && <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-600"><span className="font-semibold">Batches:</span>{user.allBatches ? <span className="bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">All batches</span> : (user.batches ?? []).map((batch) => <span key={batch.courseId} className="bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800">{batch.courseName || batch.courseId}</span>)}</p>}{user.denialReason && <p className="mt-2 text-sm text-red-800">Denied: {user.denialReason}</p>}{user.blockedReason && <p className="mt-2 text-sm text-red-800">Block reason: {user.blockedReason}{user.blockedUntil ? ` · Until ${new Date(user.blockedUntil).toLocaleString()}` : " · Permanent"}</p>}</div>
-                <div className="flex flex-wrap gap-2"><button disabled={!!busyId} onClick={() => setDetailsUserId(detailsUserId === user.userId ? null : user.userId)} className="border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">{detailsUserId === user.userId ? "Hide details" : "Details"}</button>{access.adminRole === "super_admin" && <button disabled={!!busyId} onClick={() => void toggleActivity(user.userId)} className="inline-flex items-center gap-1.5 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"><BookOpen size={14} /> Activity</button>}<button disabled={!!busyId} onClick={() => { const opening = !(selectedId === user.userId && selectedAction === "approve"); setSelectedId(opening ? user.userId : null); setSelectedAction(opening ? "approve" : null); setReason(""); const existing = user.batches ?? []; setSelectedBatchIds(existing.map((batch) => batch.courseId)); setBatchScope(existing.length ? "specific" : "all"); setBatchSearch(""); }} className="inline-flex items-center gap-1.5 bg-emerald-800 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-900 disabled:opacity-50"><Check size={14} /> {user.status === "approved" ? "Set approval period" : "Approve"}</button>{user.status === "approved" && <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "unapprove")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-50 disabled:opacity-50"><X size={14} /> Unapprove</button>}{user.status === "pending" && <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "deny")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-50 disabled:opacity-50"><X size={14} /> Deny</button>}{user.status === "blocked" ? <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "unblock")} className="inline-flex items-center gap-1.5 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50"><ShieldOff size={14} /> Unblock</button> : <button disabled={!!busyId} onClick={() => { const opening = selectedId !== user.userId || selectedAction !== "block"; setSelectedId(opening ? user.userId : null); setSelectedAction(opening ? "block" : null); setReason(""); }} className="inline-flex items-center gap-1.5 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"><Clock3 size={14} /> Block</button>}{access.adminRole === "super_admin" && user.adminRole !== "super_admin" && <button disabled={!!busyId} onClick={() => void setUserAdmin(user.email, user.adminRole !== "admin")} className="inline-flex items-center gap-1.5 border border-blue-200 px-3 py-2 text-xs font-bold text-blue-800 hover:bg-blue-50 disabled:opacity-50">{user.adminRole === "admin" ? "Remove admin" : "Make admin"}</button>}</div>
+                <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="break-all font-bold">{user.displayName || user.email}</h3><span className="break-all text-sm text-slate-600">{user.displayName ? user.email : ""}</span><span className={`px-2 py-1 text-xs font-bold uppercase ${user.status === "approved" ? "bg-emerald-100 text-emerald-800" : user.status === "denied" || user.status === "blocked" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}`}>{user.status}</span>{user.membershipType === "premium" && <span className="inline-flex items-center gap-1 bg-amber-100 px-2 py-1 text-xs font-bold uppercase text-amber-800"><Crown size={11} /> Premium</span>}{user.banned && <span className="bg-red-100 px-2 py-1 text-xs font-bold uppercase text-red-800">Banned</span>}{user.adminRole && <span className="bg-blue-100 px-2 py-1 text-xs font-bold uppercase text-blue-800">{user.adminRole.replace("_", " ")}</span>}</div><p className="mt-1 text-xs text-slate-500">Requested {new Date(user.requestedAt).toLocaleString()}</p>{user.status === "approved" && <p className="mt-2 text-xs text-emerald-800">{user.approvedUntil ? `Approved until ${new Date(user.approvedUntil).toLocaleString()}` : "Permanent approval"}</p>}{user.status === "approved" && <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-600"><span className="font-semibold">Batches:</span>{user.allBatches ? <span className="bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">All batches</span> : (user.batches ?? []).map((batch) => <span key={batch.courseId} className="bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800">{batch.courseName || batch.courseId}</span>)}</p>}{user.denialReason && <p className="mt-2 text-sm text-red-800">Denied: {user.denialReason}</p>}{user.blockedReason && <p className="mt-2 text-sm text-red-800">Block reason: {user.blockedReason}{user.blockedUntil ? ` · Until ${new Date(user.blockedUntil).toLocaleString()}` : " · Permanent"}</p>}</div>
+                <div className="flex flex-wrap gap-2"><button disabled={!!busyId} onClick={() => setDetailsUserId(detailsUserId === user.userId ? null : user.userId)} className="border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">{detailsUserId === user.userId ? "Hide details" : "Details"}</button>{access.adminRole === "super_admin" && <button disabled={!!busyId} onClick={() => void toggleActivity(user.userId)} className="inline-flex items-center gap-1.5 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"><BookOpen size={14} /> Activity</button>}<button disabled={!!busyId} onClick={() => { const opening = !(selectedId === user.userId && selectedAction === "approve"); setSelectedId(opening ? user.userId : null); setSelectedAction(opening ? "approve" : null); setReason(""); const existing = user.batches ?? []; setSelectedBatchIds(existing.map((batch) => batch.courseId)); setBatchScope(existing.length ? "specific" : "all"); setBatchSearch(""); }} className="inline-flex items-center gap-1.5 bg-emerald-800 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-900 disabled:opacity-50"><Check size={14} /> {user.status === "approved" ? "Set approval period" : "Approve"}</button>{user.status === "approved" && <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "unapprove")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-50 disabled:opacity-50"><X size={14} /> Unapprove</button>}{user.status === "pending" && <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "deny")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-50 disabled:opacity-50"><X size={14} /> Deny</button>}{user.status === "blocked" ? <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "unblock")} className="inline-flex items-center gap-1.5 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50"><ShieldOff size={14} /> Unblock</button> : <button disabled={!!busyId} onClick={() => { const opening = selectedId !== user.userId || selectedAction !== "block"; setSelectedId(opening ? user.userId : null); setSelectedAction(opening ? "block" : null); setReason(""); }} className="inline-flex items-center gap-1.5 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"><Clock3 size={14} /> Block</button>}{access.adminRole === "super_admin" && user.adminRole !== "super_admin" && <button disabled={!!busyId} onClick={() => void setUserAdmin(user.email, user.adminRole !== "admin")} className="inline-flex items-center gap-1.5 border border-blue-200 px-3 py-2 text-xs font-bold text-blue-800 hover:bg-blue-50 disabled:opacity-50">{user.adminRole === "admin" ? "Remove admin" : "Make admin"}</button>}{user.status === "approved" && (user.membershipType === "premium" ? <button disabled={!!busyId} onClick={() => void membershipAction(user.userId, "free")} className="inline-flex items-center gap-1.5 border border-amber-300 px-3 py-2 text-xs font-bold text-amber-800 hover:bg-amber-50 disabled:opacity-50"><Crown size={14} /> Make Free</button> : <button disabled={!!busyId} onClick={() => void membershipAction(user.userId, "premium")} className="inline-flex items-center gap-1.5 bg-amber-500 px-3 py-2 text-xs font-bold text-white hover:bg-amber-600 disabled:opacity-50"><Crown size={14} /> Make Premium</button>)}{user.status === "approved" && user.membershipType === "free" && <button disabled={!!busyId} onClick={() => void membershipAction(user.userId, "reset-verification")} className="inline-flex items-center gap-1.5 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50">Reset verification</button>}</div>
               </div>
               {detailsUserId === user.userId && <UserDetailsPanel user={user} />}
               {activityUserId === user.userId && activityLoading && <p className="mt-4 text-sm text-slate-500">Loading saved activity...</p>}
@@ -354,6 +461,7 @@ export default function SiteAdminPage() {
             </article>)}
           </div>
         )}
+        </>}
       </div>
       {zoomedProfile && <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/80 p-4" role="dialog" aria-modal="true" aria-labelledby="profile-zoom-title" onClick={() => setZoomedProfile(null)}>
         <div className="relative max-h-[90vh] max-w-[min(92vw,42rem)]" onClick={(event) => event.stopPropagation()}>

@@ -5,7 +5,7 @@ import { listCourseCatalog } from "../lib/course-catalog";
 
 const router = Router();
 const ADMIN_EMAIL = "shashanksv2009@gmail.com";
-type SiteAdminRole = "admin" | "super_admin" | null;
+export type SiteAdminRole = "admin" | "super_admin" | null;
 
 router.get("/site-auth/config", (_req: Request, res: Response): void => {
   const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/+$/, "");
@@ -40,6 +40,9 @@ export interface SiteAccessRecord {
   blocked_until: string | null;
   blocked_reason: string | null;
   status_before_block: "pending" | "approved" | "denied";
+  membership_type: "free" | "premium";
+  premium_expires_at: string | null;
+  account_status: "active" | "banned";
 }
 
 export async function getSiteIdentity(req: Request): Promise<SiteIdentity | null> {
@@ -113,7 +116,7 @@ async function ensureAccessRecord(identity: SiteIdentity): Promise<SiteAccessRec
   return data as SiteAccessRecord;
 }
 
-async function getSiteAdminRole(identity: SiteIdentity): Promise<SiteAdminRole> {
+export async function getSiteAdminRole(identity: SiteIdentity): Promise<SiteAdminRole> {
   if (identity.email === ADMIN_EMAIL) return "super_admin";
   const { data, error } = await getSupabaseAdmin().from("site_admins")
     .select("role")
@@ -123,12 +126,13 @@ async function getSiteAdminRole(identity: SiteIdentity): Promise<SiteAdminRole> 
   return data?.role === "admin" ? "admin" : null;
 }
 
-async function effectiveAccessRecord(identity: SiteIdentity): Promise<SiteAccessRecord> {
+export async function effectiveAccessRecord(identity: SiteIdentity): Promise<SiteAccessRecord> {
   if (await getSiteAdminRole(identity)) {
     return {
       user_id: identity.id,
       email: identity.email,
       display_name: "Admin",
+      avatar_url: identity.avatarUrl,
       status: "approved",
       requested_at: new Date().toISOString(),
       approved_until: null,
@@ -139,6 +143,9 @@ async function effectiveAccessRecord(identity: SiteIdentity): Promise<SiteAccess
       blocked_until: null,
       blocked_reason: null,
       status_before_block: "approved",
+      membership_type: "premium",
+      premium_expires_at: null,
+      account_status: "active",
     };
   }
 
@@ -361,6 +368,21 @@ router.get("/site-access/status", async (req: Request, res: Response): Promise<v
         // Keep access status available even if the optional Telegram notice fails.
       }
     }
+    const banned = access.status === "blocked" || access.account_status === "banned";
+    const membershipType = access.membership_type === "premium" ? "premium" : "free";
+    const premiumActive =
+      membershipType === "premium" &&
+      (!access.premium_expires_at || Date.parse(access.premium_expires_at) > Date.now());
+    let verificationExpiresAt: string | null = null;
+    if (!banned && access.status === "approved" && !premiumActive && adminRole === null) {
+      try {
+        const { getActiveEntitlement } = await import("../lib/verification");
+        const entitlement = await getActiveEntitlement(access.user_id);
+        verificationExpiresAt = entitlement?.expires_at ?? null;
+      } catch {
+        verificationExpiresAt = null;
+      }
+    }
     res.json({
       userId: access.user_id,
       email: access.email,
@@ -374,6 +396,13 @@ router.get("/site-access/status", async (req: Request, res: Response): Promise<v
       blockedReason: access.blocked_reason,
       batchAccess,
       isAdmin: adminRole !== null,
+      banned,
+      membershipType,
+      premiumActive,
+      premiumExpiresAt: access.premium_expires_at,
+      accountStatus: access.account_status,
+      hasValidVerification: Boolean(verificationExpiresAt),
+      verificationExpiresAt,
     });
   } catch {
     res.status(503).json({ error: "Access request could not be created or loaded" });
@@ -522,6 +551,10 @@ router.get("/admin/site-access", async (req: Request, res: Response): Promise<vo
       blockedUntil: user.blocked_until,
       blockedReason: user.blocked_reason,
       statusBeforeBlock: user.status_before_block,
+      membershipType: user.membership_type === "premium" ? "premium" : "free",
+      premiumExpiresAt: user.premium_expires_at ?? null,
+      accountStatus: user.account_status === "banned" ? "banned" : "active",
+      banned: user.status === "blocked" || user.account_status === "banned",
       batches: batchesByUser.get(user.user_id) ?? [],
       allBatches: (batchesByUser.get(user.user_id) ?? []).length === 0,
     })) });
@@ -755,11 +788,17 @@ router.post("/admin/site-access/:userId/block", async (req: Request, res: Respon
         status_before_block: current.status === "blocked" ? current.status_before_block : current.status,
         blocked_until: blockedUntil,
         blocked_reason: reason,
+        account_status: "banned",
       })
       .eq("user_id", req.params.userId)
       .select("*")
       .single();
     if (error) throw error;
+    await admin.from("user_bans").insert({
+      user_id: req.params.userId,
+      reason,
+      banned_by: identity.email,
+    });
     const email = await sendAccessDecisionEmail({
       email: data.email,
       displayName: data.display_name,
@@ -787,11 +826,15 @@ router.post("/admin/site-access/:userId/unblock", async (req: Request, res: Resp
       return;
     }
     const { data, error } = await admin.from("site_access")
-      .update({ status: current.status_before_block, blocked_until: null, blocked_reason: null })
+      .update({ status: current.status_before_block, blocked_until: null, blocked_reason: null, account_status: "active" })
       .eq("user_id", req.params.userId)
       .select("*")
       .single();
     if (error) throw error;
+    await admin.from("user_bans")
+      .update({ unbanned_at: new Date().toISOString() })
+      .eq("user_id", req.params.userId)
+      .is("unbanned_at", null);
     const email = await sendAccessDecisionEmail({
       email: data.email,
       displayName: data.display_name,

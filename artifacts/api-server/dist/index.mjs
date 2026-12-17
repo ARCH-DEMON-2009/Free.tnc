@@ -20503,27 +20503,27 @@ var require_router = __commonJS({
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var methods = METHODS.map((method) => method.toLowerCase());
-    module.exports = Router7;
+    module.exports = Router9;
     module.exports.Route = Route;
-    function Router7(options) {
-      if (!(this instanceof Router7)) {
-        return new Router7(options);
+    function Router9(options) {
+      if (!(this instanceof Router9)) {
+        return new Router9(options);
       }
       const opts = options || {};
-      function router7(req, res, next) {
-        router7.handle(req, res, next);
+      function router9(req, res, next) {
+        router9.handle(req, res, next);
       }
-      Object.setPrototypeOf(router7, this);
-      router7.caseSensitive = opts.caseSensitive;
-      router7.mergeParams = opts.mergeParams;
-      router7.params = {};
-      router7.strict = opts.strict;
-      router7.stack = [];
-      return router7;
+      Object.setPrototypeOf(router9, this);
+      router9.caseSensitive = opts.caseSensitive;
+      router9.mergeParams = opts.mergeParams;
+      router9.params = {};
+      router9.strict = opts.strict;
+      router9.stack = [];
+      return router9;
     }
-    Router7.prototype = function() {
+    Router9.prototype = function() {
     };
-    Router7.prototype.param = function param(name, fn) {
+    Router9.prototype.param = function param(name, fn) {
       if (!name) {
         throw new TypeError("argument name is required");
       }
@@ -20543,7 +20543,7 @@ var require_router = __commonJS({
       params.push(fn);
       return this;
     };
-    Router7.prototype.handle = function handle(req, res, callback) {
+    Router9.prototype.handle = function handle(req, res, callback) {
       if (!callback) {
         throw new TypeError("argument callback is required");
       }
@@ -20670,7 +20670,7 @@ var require_router = __commonJS({
         }
       }
     };
-    Router7.prototype.use = function use(handler) {
+    Router9.prototype.use = function use(handler) {
       let offset = 0;
       let path2 = "/";
       if (typeof handler !== "function") {
@@ -20703,7 +20703,7 @@ var require_router = __commonJS({
       }
       return this;
     };
-    Router7.prototype.route = function route(path2) {
+    Router9.prototype.route = function route(path2) {
       const route2 = new Route(path2);
       const layer = new Layer(path2, {
         sensitive: this.caseSensitive,
@@ -20718,7 +20718,7 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      Router7.prototype[method] = function(path2) {
+      Router9.prototype[method] = function(path2) {
         const route = this.route(path2);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
@@ -20901,13 +20901,13 @@ var require_application = __commonJS({
     var compileTrust = require_utils3().compileTrust;
     var resolve = __require("node:path").resolve;
     var once = require_once();
-    var Router7 = require_router();
+    var Router9 = require_router();
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var app2 = exports = module.exports = {};
     var trustProxyDefaultSymbol = "@@symbol:trust_proxy_default";
     app2.init = function init() {
-      var router7 = null;
+      var router9 = null;
       this.cache = /* @__PURE__ */ Object.create(null);
       this.engines = /* @__PURE__ */ Object.create(null);
       this.settings = /* @__PURE__ */ Object.create(null);
@@ -20916,13 +20916,13 @@ var require_application = __commonJS({
         configurable: true,
         enumerable: true,
         get: function getrouter() {
-          if (router7 === null) {
-            router7 = new Router7({
+          if (router9 === null) {
+            router9 = new Router9({
               caseSensitive: this.enabled("case sensitive routing"),
               strict: this.enabled("strict routing")
             });
           }
-          return router7;
+          return router9;
         }
       });
     };
@@ -20993,15 +20993,15 @@ var require_application = __commonJS({
       if (fns.length === 0) {
         throw new TypeError("app.use() requires a middleware function");
       }
-      var router7 = this.router;
+      var router9 = this.router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router7.use(path2, fn2);
+          return router9.use(path2, fn2);
         }
         debug(".use app under %s", path2);
         fn2.mountpath = path2;
         fn2.parent = this;
-        router7.use(path2, function mounted_app(req, res, next) {
+        router9.use(path2, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             Object.setPrototypeOf(req, orig.request);
@@ -23574,7 +23574,7 @@ var require_express = __commonJS({
     var EventEmitter = __require("node:events").EventEmitter;
     var mixin = require_merge_descriptors();
     var proto = require_application();
-    var Router7 = require_router();
+    var Router9 = require_router();
     var req = require_request();
     var res = require_response();
     exports = module.exports = createApplication;
@@ -23596,8 +23596,8 @@ var require_express = __commonJS({
     exports.application = proto;
     exports.request = req;
     exports.response = res;
-    exports.Route = Router7.Route;
-    exports.Router = Router7;
+    exports.Route = Router9.Route;
+    exports.Router = Router9;
     exports.json = bodyParser.json;
     exports.raw = bodyParser.raw;
     exports.static = require_serve_static();
@@ -50262,6 +50262,252 @@ var init_user_store = __esm({
   }
 });
 
+// src/lib/vplink.ts
+function isVplinkConfigured() {
+  return Boolean(process.env.VPLINK_API_KEY);
+}
+function isValidShortenedUrl(value) {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" && parsed.hostname === "vplink.in";
+  } catch {
+    return false;
+  }
+}
+async function shortenOnce(destination, alias) {
+  const url = new URL(VPLINK_BASE);
+  url.searchParams.set("api", process.env.VPLINK_API_KEY);
+  url.searchParams.set("url", destination);
+  url.searchParams.set("alias", alias);
+  const response = await fetch(url.toString(), {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+  });
+  if (!response.ok) {
+    throw new Error(`VPLINK HTTP ${response.status}`);
+  }
+  const text = await response.text();
+  let payload;
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    throw new Error("VPLINK returned a non-JSON response");
+  }
+  if (!payload || typeof payload !== "object") {
+    throw new Error("VPLINK returned an unexpected payload");
+  }
+  const record = payload;
+  if (record.status !== "success") {
+    throw new Error(`VPLINK error: ${String(record.error ?? record.message ?? "unknown")}`);
+  }
+  const shortened = typeof record.shortenedUrl === "string" ? record.shortenedUrl : null;
+  if (!shortened || !isValidShortenedUrl(shortened)) {
+    throw new Error("VPLINK returned an invalid shortened URL");
+  }
+  return shortened;
+}
+async function shortenUrl(destination, alias) {
+  if (!isVplinkConfigured()) {
+    return { ok: false, shortenedUrl: null, error: "VPLINK_API_KEY is not configured" };
+  }
+  let lastError = "";
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
+    try {
+      const shortened = await shortenOnce(destination, alias);
+      return { ok: true, shortenedUrl: shortened };
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : "VPLINK request failed";
+      if (attempt < MAX_RETRIES) {
+        await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+      }
+    }
+  }
+  logger.error({ err: lastError }, "VPLINK shortening failed");
+  return { ok: false, shortenedUrl: null, error: lastError };
+}
+var VPLINK_BASE, REQUEST_TIMEOUT_MS, MAX_RETRIES;
+var init_vplink = __esm({
+  "src/lib/vplink.ts"() {
+    "use strict";
+    init_logger();
+    VPLINK_BASE = "https://vplink.in/api";
+    REQUEST_TIMEOUT_MS = 8e3;
+    MAX_RETRIES = 1;
+  }
+});
+
+// src/lib/verification.ts
+var verification_exports = {};
+__export(verification_exports, {
+  completeStep: () => completeStep,
+  finalizeSession: () => finalizeSession,
+  getActiveEntitlement: () => getActiveEntitlement,
+  getPendingStepUrl: () => getPendingStepUrl,
+  getSession: () => getSession,
+  getTier: () => getTier,
+  listActiveTiers: () => listActiveTiers,
+  startVerification: () => startVerification
+});
+import { createHash as createHash2, randomBytes as randomBytes2, randomUUID } from "node:crypto";
+function hashToken(token) {
+  return createHash2("sha256").update(token).digest("hex");
+}
+function generateToken() {
+  return randomBytes2(STEP_TOKEN_BYTES).toString("base64url");
+}
+function publicBaseUrl() {
+  const configured = process.env.PUBLIC_BASE_URL ?? process.env.RENDER_URL ?? process.env.APP_URL;
+  if (configured) return configured.replace(/\/+$/, "");
+  return "";
+}
+async function listActiveTiers() {
+  const { data, error } = await getSupabaseAdmin().from("verification_tiers").select("*").eq("is_active", true).order("duration_hours", { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
+async function getTier(tierId) {
+  const { data, error } = await getSupabaseAdmin().from("verification_tiers").select("*").eq("id", tierId).eq("is_active", true).maybeSingle();
+  if (error) throw error;
+  return data ?? null;
+}
+async function getActiveEntitlement(userId) {
+  const { data, error } = await getSupabaseAdmin().from("user_access_entitlements").select("id,expires_at").eq("user_id", userId).eq("status", "active").gt("expires_at", (/* @__PURE__ */ new Date()).toISOString()).order("expires_at", { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  return data ?? null;
+}
+async function startVerification(userId, tierId) {
+  const tier = await getTier(tierId);
+  if (!tier) throw new Error("TIER_NOT_FOUND");
+  const now = /* @__PURE__ */ new Date();
+  const expiresAt = new Date(now.getTime() + SESSION_TTL_HOURS * 60 * 60 * 1e3);
+  const { data: session, error: sessionError } = await getSupabaseAdmin().from("verification_sessions").insert({
+    user_id: userId,
+    tier_id: tierId,
+    token_hash: hashToken(randomUUID()),
+    required_steps: tier.shortening_steps,
+    completed_steps: 0,
+    current_step: 1,
+    status: "in_progress",
+    expires_at: expiresAt.toISOString()
+  }).select("*").single();
+  if (sessionError) throw sessionError;
+  return issueStep(session, tier, 1);
+}
+async function issueStep(session, tier, stepNumber) {
+  const token = generateToken();
+  const base = publicBaseUrl();
+  const destinationUrl = base ? `${base}/api/verification/step/${token}` : null;
+  const alias = `tncv-${randomBytes2(6).toString("hex")}`;
+  let shortenedUrl = null;
+  let vplinkError = null;
+  if (destinationUrl) {
+    const result = await shortenUrl(destinationUrl, alias);
+    if (result.ok) {
+      shortenedUrl = result.shortenedUrl;
+    } else {
+      vplinkError = result.error ?? "VPLINK unavailable";
+    }
+  }
+  const { error: stepError } = await getSupabaseAdmin().from("verification_step_events").insert({
+    session_id: session.id,
+    step_number: stepNumber,
+    step_token_hash: hashToken(token),
+    status: "pending",
+    shortened_url: shortenedUrl
+  });
+  if (stepError) throw stepError;
+  return {
+    session,
+    tier,
+    stepNumber,
+    totalSteps: tier.shortening_steps,
+    shortenedUrl,
+    destinationUrl,
+    vplinkError
+  };
+}
+async function completeStep(rawToken) {
+  const tokenHash = hashToken(rawToken);
+  const { data: step, error: stepError } = await getSupabaseAdmin().from("verification_step_events").select("*").eq("step_token_hash", tokenHash).maybeSingle();
+  if (stepError) throw stepError;
+  if (!step) return { ok: false, error: "INVALID_TOKEN" };
+  if (step.status !== "pending") {
+    return { ok: false, error: "TOKEN_ALREADY_USED" };
+  }
+  const { data: session, error: sessionError } = await getSupabaseAdmin().from("verification_sessions").select("*").eq("id", step.session_id).maybeSingle();
+  if (sessionError) throw sessionError;
+  if (!session) return { ok: false, error: "SESSION_NOT_FOUND" };
+  if (session.status !== "in_progress") {
+    return { ok: false, error: "SESSION_NOT_ACTIVE" };
+  }
+  if (new Date(session.expires_at).getTime() <= Date.now()) {
+    await getSupabaseAdmin().from("verification_sessions").update({ status: "expired" }).eq("id", session.id);
+    return { ok: false, error: "SESSION_EXPIRED" };
+  }
+  if (step.step_number !== session.current_step) {
+    return { ok: false, error: "STEP_OUT_OF_ORDER" };
+  }
+  const { data: claimed, error: claimError } = await getSupabaseAdmin().from("verification_step_events").update({ status: "completed", completed_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", step.id).eq("status", "pending").select("id").maybeSingle();
+  if (claimError) throw claimError;
+  if (!claimed) return { ok: false, error: "TOKEN_ALREADY_USED" };
+  const completedSteps = session.completed_steps + 1;
+  const isLast = completedSteps >= session.required_steps;
+  const { data: updated, error: updateError } = await getSupabaseAdmin().from("verification_sessions").update({
+    completed_steps: completedSteps,
+    current_step: isLast ? session.current_step : session.current_step + 1,
+    status: isLast ? "completed" : "in_progress",
+    completed_at: isLast ? (/* @__PURE__ */ new Date()).toISOString() : null
+  }).eq("id", session.id).eq("status", "in_progress").select("*").maybeSingle();
+  if (updateError) throw updateError;
+  if (!updated) return { ok: false, error: "SESSION_NOT_ACTIVE" };
+  if (isLast) {
+    return { ok: true, session: updated, completed: true };
+  }
+  const { data: tier } = await getSupabaseAdmin().from("verification_tiers").select("*").eq("id", session.tier_id).maybeSingle();
+  const nextStep = await issueStep(updated, tier, completedSteps + 1);
+  return { ok: true, session: updated, nextStep };
+}
+async function finalizeSession(userId, sessionId) {
+  const { data, error } = await getSupabaseAdmin().rpc("redeem_verification_session", {
+    p_session_id: sessionId,
+    p_user_id: userId
+  });
+  if (error) {
+    const message = String(error.message ?? "");
+    if (message.includes("SESSION_NOT_FOUND")) return { ok: false, error: "SESSION_NOT_FOUND" };
+    if (message.includes("SESSION_NOT_REDEEMABLE")) return { ok: false, error: "SESSION_NOT_REDEEMABLE" };
+    if (message.includes("SESSION_EXPIRED")) return { ok: false, error: "SESSION_EXPIRED" };
+    if (message.includes("SESSION_INCOMPLETE")) return { ok: false, error: "SESSION_INCOMPLETE" };
+    logger.error({ err: message }, "Verification redemption failed");
+    return { ok: false, error: "REDEMPTION_FAILED" };
+  }
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) return { ok: false, error: "REDEMPTION_FAILED" };
+  return { ok: true, expiresAt: row.expires_at };
+}
+async function getSession(sessionId) {
+  const { data, error } = await getSupabaseAdmin().from("verification_sessions").select("*").eq("id", sessionId).maybeSingle();
+  if (error) throw error;
+  return data ?? null;
+}
+async function getPendingStepUrl(sessionId, currentStep) {
+  const { data, error } = await getSupabaseAdmin().from("verification_step_events").select("shortened_url").eq("session_id", sessionId).eq("step_number", currentStep).eq("status", "pending").maybeSingle();
+  if (error) throw error;
+  return data?.shortened_url ?? null;
+}
+var SESSION_TTL_HOURS, STEP_TOKEN_BYTES;
+var init_verification = __esm({
+  "src/lib/verification.ts"() {
+    "use strict";
+    init_supabase_server();
+    init_vplink();
+    init_logger();
+    SESSION_TTL_HOURS = 1;
+    STEP_TOKEN_BYTES = 32;
+  }
+});
+
 // ../../node_modules/.pnpm/telegraf@4.16.3/node_modules/telegraf/lib/core/helpers/util.js
 var require_util = __commonJS({
   "../../node_modules/.pnpm/telegraf@4.16.3/node_modules/telegraf/lib/core/helpers/util.js"(exports) {
@@ -58579,7 +58825,7 @@ var require_router2 = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.Router = void 0;
     var composer_1 = __importDefault2(require_composer());
-    var Router7 = class {
+    var Router9 = class {
       constructor(routeFn, handlers = /* @__PURE__ */ new Map()) {
         this.routeFn = routeFn;
         this.handlers = handlers;
@@ -58615,7 +58861,7 @@ var require_router2 = __commonJS({
         });
       }
     };
-    exports.Router = Router7;
+    exports.Router = Router9;
   }
 });
 
@@ -59909,13 +60155,13 @@ var init_study_store = __esm({
 });
 
 // src/app.ts
-var import_express7 = __toESM(require_express2(), 1);
+var import_express9 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_pino_http = __toESM(require_logger(), 1);
 import path from "path";
 
 // src/routes/index.ts
-var import_express6 = __toESM(require_express2(), 1);
+var import_express8 = __toESM(require_express2(), 1);
 
 // src/routes/health.ts
 var import_express = __toESM(require_express2(), 1);
@@ -64950,6 +65196,7 @@ async function effectiveAccessRecord(identity) {
       user_id: identity.id,
       email: identity.email,
       display_name: "Admin",
+      avatar_url: identity.avatarUrl,
       status: "approved",
       requested_at: (/* @__PURE__ */ new Date()).toISOString(),
       approved_until: null,
@@ -64959,7 +65206,10 @@ async function effectiveAccessRecord(identity) {
       denial_reason: null,
       blocked_until: null,
       blocked_reason: null,
-      status_before_block: "approved"
+      status_before_block: "approved",
+      membership_type: "premium",
+      premium_expires_at: null,
+      account_status: "active"
     };
   }
   let record = await ensureAccessRecord(identity);
@@ -65041,30 +65291,6 @@ async function requireBatchAccess(req, res, courseId) {
   });
   return false;
 }
-async function requireApprovedSiteUser(req, res, next) {
-  try {
-    const identity = await getSiteIdentity(req);
-    if (!identity) {
-      res.status(401).json({ error: "Sign in with Google to access learning content", code: "SITE_LOGIN_REQUIRED" });
-      return;
-    }
-    if (req.res) req.res.locals.siteIdentity = identity;
-    const access = await effectiveAccessRecord(identity);
-    if (access.status !== "approved") {
-      res.status(403).json({
-        error: access.status === "blocked" ? access.blocked_reason ?? "Your account is blocked" : "Learning access is not approved",
-        code: access.status === "blocked" ? "SITE_ACCESS_BLOCKED" : `SITE_ACCESS_${access.status.toUpperCase()}`,
-        status: access.status,
-        reason: access.status === "denied" ? access.denial_reason : access.blocked_reason,
-        blockedUntil: access.blocked_until
-      });
-      return;
-    }
-    next();
-  } catch (error) {
-    res.status(503).json({ error: "Access status could not be checked", code: "SITE_ACCESS_UNAVAILABLE" });
-  }
-}
 async function requireAdmin(req, res, minimumRole = "admin") {
   try {
     const identity = await getSiteIdentity(req);
@@ -65127,6 +65353,19 @@ router2.get("/site-access/status", async (req, res) => {
       } catch {
       }
     }
+    const banned = access.status === "blocked" || access.account_status === "banned";
+    const membershipType = access.membership_type === "premium" ? "premium" : "free";
+    const premiumActive = membershipType === "premium" && (!access.premium_expires_at || Date.parse(access.premium_expires_at) > Date.now());
+    let verificationExpiresAt = null;
+    if (!banned && access.status === "approved" && !premiumActive && adminRole === null) {
+      try {
+        const { getActiveEntitlement: getActiveEntitlement2 } = await Promise.resolve().then(() => (init_verification(), verification_exports));
+        const entitlement = await getActiveEntitlement2(access.user_id);
+        verificationExpiresAt = entitlement?.expires_at ?? null;
+      } catch {
+        verificationExpiresAt = null;
+      }
+    }
     res.json({
       userId: access.user_id,
       email: access.email,
@@ -65139,7 +65378,14 @@ router2.get("/site-access/status", async (req, res) => {
       blockedUntil: access.blocked_until,
       blockedReason: access.blocked_reason,
       batchAccess,
-      isAdmin: adminRole !== null
+      isAdmin: adminRole !== null,
+      banned,
+      membershipType,
+      premiumActive,
+      premiumExpiresAt: access.premium_expires_at,
+      accountStatus: access.account_status,
+      hasValidVerification: Boolean(verificationExpiresAt),
+      verificationExpiresAt
     });
   } catch {
     res.status(503).json({ error: "Access request could not be created or loaded" });
@@ -65273,6 +65519,10 @@ router2.get("/admin/site-access", async (req, res) => {
       blockedUntil: user.blocked_until,
       blockedReason: user.blocked_reason,
       statusBeforeBlock: user.status_before_block,
+      membershipType: user.membership_type === "premium" ? "premium" : "free",
+      premiumExpiresAt: user.premium_expires_at ?? null,
+      accountStatus: user.account_status === "banned" ? "banned" : "active",
+      banned: user.status === "blocked" || user.account_status === "banned",
       batches: batchesByUser.get(user.user_id) ?? [],
       allBatches: (batchesByUser.get(user.user_id) ?? []).length === 0
     })) });
@@ -65468,9 +65718,15 @@ router2.post("/admin/site-access/:userId/block", async (req, res) => {
       status: "blocked",
       status_before_block: current.status === "blocked" ? current.status_before_block : current.status,
       blocked_until: blockedUntil,
-      blocked_reason: reason
+      blocked_reason: reason,
+      account_status: "banned"
     }).eq("user_id", req.params.userId).select("*").single();
     if (error) throw error;
+    await admin.from("user_bans").insert({
+      user_id: req.params.userId,
+      reason,
+      banned_by: identity.email
+    });
     const email = await sendAccessDecisionEmail({
       email: data.email,
       displayName: data.display_name,
@@ -65493,8 +65749,9 @@ router2.post("/admin/site-access/:userId/unblock", async (req, res) => {
       res.status(400).json({ error: "This user is not blocked" });
       return;
     }
-    const { data, error } = await admin.from("site_access").update({ status: current.status_before_block, blocked_until: null, blocked_reason: null }).eq("user_id", req.params.userId).select("*").single();
+    const { data, error } = await admin.from("site_access").update({ status: current.status_before_block, blocked_until: null, blocked_reason: null, account_status: "active" }).eq("user_id", req.params.userId).select("*").single();
     if (error) throw error;
+    await admin.from("user_bans").update({ unbanned_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("user_id", req.params.userId).is("unbanned_at", null);
     const email = await sendAccessDecisionEmail({
       email: data.email,
       displayName: data.display_name,
@@ -65508,6 +65765,121 @@ router2.post("/admin/site-access/:userId/unblock", async (req, res) => {
   }
 });
 var site_access_default = router2;
+
+// src/lib/access-control.ts
+init_verification();
+async function resolveAccessState(req) {
+  const identity = await getSiteIdentity(req);
+  if (!identity) {
+    return {
+      identity: null,
+      adminRole: null,
+      isAdmin: false,
+      banned: false,
+      approvalStatus: "pending",
+      membershipType: "free",
+      premiumActive: false,
+      premiumExpiresAt: null,
+      hasValidVerification: false,
+      verificationExpiresAt: null,
+      allowed: false,
+      reason: "not_authenticated"
+    };
+  }
+  const adminRole = await getSiteAdminRole(identity);
+  const isAdmin2 = adminRole !== null;
+  const record = await effectiveAccessRecord(identity);
+  const banned = record.status === "blocked" || record.account_status === "banned";
+  const approvalStatus = record.status === "approved" ? "approved" : record.status === "denied" ? "rejected" : "pending";
+  const membershipType = record.membership_type === "premium" ? "premium" : "free";
+  const premiumExpiresAt = record.premium_expires_at ?? null;
+  const premiumActive = membershipType === "premium" && (!premiumExpiresAt || Date.parse(premiumExpiresAt) > Date.now());
+  const base = {
+    identity,
+    adminRole,
+    isAdmin: isAdmin2,
+    banned,
+    approvalStatus,
+    membershipType,
+    premiumActive,
+    premiumExpiresAt,
+    hasValidVerification: false,
+    verificationExpiresAt: null,
+    allowed: false,
+    reason: "pending"
+  };
+  if (banned) return { ...base, reason: "banned" };
+  if (approvalStatus !== "approved") {
+    return { ...base, reason: approvalStatus === "rejected" ? "rejected" : "pending" };
+  }
+  if (premiumActive) {
+    return { ...base, allowed: true, reason: "ok" };
+  }
+  const entitlement = await getActiveEntitlement(identity.id);
+  if (entitlement) {
+    return {
+      ...base,
+      hasValidVerification: true,
+      verificationExpiresAt: entitlement.expires_at,
+      allowed: true,
+      reason: "ok"
+    };
+  }
+  return { ...base, reason: "verification_required" };
+}
+async function requireContentAccess(req, res, next) {
+  try {
+    const state = await resolveAccessState(req);
+    if (!state.identity) {
+      res.status(401).json({
+        error: "Sign in with Google to access learning content",
+        code: "SITE_LOGIN_REQUIRED"
+      });
+      return;
+    }
+    if (req.res) req.res.locals.siteIdentity = state.identity;
+    if (state.isAdmin) {
+      next();
+      return;
+    }
+    if (state.banned) {
+      res.status(403).json({
+        error: "Your account is restricted",
+        code: "SITE_ACCESS_BLOCKED",
+        status: "blocked"
+      });
+      return;
+    }
+    if (state.approvalStatus === "pending") {
+      res.status(403).json({
+        error: "Learning access is not approved",
+        code: "SITE_ACCESS_PENDING",
+        status: "pending"
+      });
+      return;
+    }
+    if (state.approvalStatus === "rejected") {
+      res.status(403).json({
+        error: "Learning access was denied",
+        code: "SITE_ACCESS_DENIED",
+        status: "denied"
+      });
+      return;
+    }
+    if (!state.allowed) {
+      res.status(403).json({
+        error: "Free access requires verification",
+        code: "SITE_VERIFICATION_REQUIRED",
+        status: "approved",
+        membership: state.membershipType
+      });
+      return;
+    }
+    next();
+  } catch {
+    res.status(503).json({ error: "Access status could not be checked", code: "SITE_ACCESS_UNAVAILABLE" });
+  }
+}
 
 // src/routes/proxy.ts
 var router3 = (0, import_express3.Router)();
@@ -66060,7 +66432,7 @@ router3.get("/note-courses", async (_req, res) => {
     res.status(500).json({ error: "Failed to fetch note courses" });
   }
 });
-router3.get("/subjects", requireApprovedSiteUser, async (req, res) => {
+router3.get("/subjects", requireContentAccess, async (req, res) => {
   try {
     const { courseId } = req.query;
     if (!await requireBatchAccess(req, res, typeof courseId === "string" ? courseId : null)) return;
@@ -66129,7 +66501,7 @@ router3.get("/subjects", requireApprovedSiteUser, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch subjects" });
   }
 });
-router3.get("/pdf", requireApprovedSiteUser, async (req, res) => {
+router3.get("/pdf", requireContentAccess, async (req, res) => {
   try {
     const { path: pdfPath, url: pdfUrl, courseId: requestedCourseId } = req.query;
     const batchAccess = await getBatchAccessForRequest(req);
@@ -66184,7 +66556,7 @@ router3.get("/pdf", requireApprovedSiteUser, async (req, res) => {
     res.status(500).json({ error: "Failed to load PDF" });
   }
 });
-router3.get("/media-proxy", requireApprovedSiteUser, async (req, res) => {
+router3.get("/media-proxy", requireContentAccess, async (req, res) => {
   try {
     const { url } = req.query;
     if (!url || typeof url !== "string") {
@@ -66240,7 +66612,7 @@ router3.get("/media-proxy", requireApprovedSiteUser, async (req, res) => {
     res.status(500).json({ error: "Media proxy failed" });
   }
 });
-router3.get("/notes", requireApprovedSiteUser, async (req, res) => {
+router3.get("/notes", requireContentAccess, async (req, res) => {
   try {
     const { courseId, limit: limitParam } = req.query;
     if (!await requireBatchAccess(req, res, typeof courseId === "string" ? courseId : null)) return;
@@ -66284,7 +66656,7 @@ router3.get("/notes", requireApprovedSiteUser, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch notes" });
   }
 });
-router3.get("/sessions", requireApprovedSiteUser, async (req, res) => {
+router3.get("/sessions", requireContentAccess, async (req, res) => {
   try {
     const { courseId, subjectId, limit: limitParam, type, sort, page: pageParam, search } = req.query;
     if (!await requireBatchAccess(req, res, typeof courseId === "string" ? courseId : null)) return;
@@ -66359,7 +66731,7 @@ router3.get("/sessions", requireApprovedSiteUser, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch sessions" });
   }
 });
-router3.get("/sessions/:rowId", requireApprovedSiteUser, async (req, res) => {
+router3.get("/sessions/:rowId", requireContentAccess, async (req, res) => {
   try {
     const { rowId } = req.params;
     const data = tncRows(await tncProtectedRequest("fe", { json: "*" }, { sch: "t_ch", cond: { "(row_id)": [rowId] } }));
@@ -66376,7 +66748,7 @@ router3.get("/sessions/:rowId", requireApprovedSiteUser, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch session" });
   }
 });
-router3.get("/search", requireApprovedSiteUser, async (req, res) => {
+router3.get("/search", requireContentAccess, async (req, res) => {
   try {
     const q = (req.query.q ?? "").trim().toLowerCase();
     if (!q || q.length < 2) {
@@ -66675,7 +67047,7 @@ router3.post("/promo/extend", (req, res) => {
     message: `Free period extended by ${durationDays} days \u2014 now active until ${new Date(promoState.expiresAt).toLocaleDateString("en-IN")}`
   });
 });
-router3.get("/quizzes", requireApprovedSiteUser, async (req, res) => {
+router3.get("/quizzes", requireContentAccess, async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
     const limit = Math.min(parseInt(req.query.limit) || 20, 100);
@@ -66703,7 +67075,7 @@ router3.get("/quizzes", requireApprovedSiteUser, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch quizzes" });
   }
 });
-router3.get("/quiz/:examId", requireApprovedSiteUser, async (req, res) => {
+router3.get("/quiz/:examId", requireContentAccess, async (req, res) => {
   try {
     const { examId } = req.params;
     const data = tncRows(await tncProtectedRequest("fe_ex", { examids: [examId], type: "with_label" }));
@@ -66741,7 +67113,7 @@ router3.get("/quiz/:examId", requireApprovedSiteUser, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch quiz" });
   }
 });
-router3.get("/firebase-stream/:fsId", requireApprovedSiteUser, async (req, res) => {
+router3.get("/firebase-stream/:fsId", requireContentAccess, async (req, res) => {
   const fsId = String(req.params.fsId);
   if (!isFirebaseConfigured()) {
     res.status(503).json({
@@ -66772,7 +67144,7 @@ router3.get("/firebase-stream/:fsId", requireApprovedSiteUser, async (req, res) 
     }
   }
 });
-router3.get("/firebase-video/:fsId", requireApprovedSiteUser, async (req, res) => {
+router3.get("/firebase-video/:fsId", requireContentAccess, async (req, res) => {
   const fsId = String(req.params.fsId);
   if (!isServiceAccountConfigured()) {
     res.status(503).json({ error: "Requires FIREBASE_SERVICE_ACCOUNT. Use /api/firebase-stream/:fsId for email/password auth." });
@@ -67467,7 +67839,7 @@ async function sendComeBackOnlineMessage() {
 }
 
 // src/lib/telegram-auth.ts
-import { createHash as createHash2, createHmac } from "node:crypto";
+import { createHash as createHash3, createHmac } from "node:crypto";
 function verifyTelegramInitData(initData, botToken) {
   if (!initData || !botToken) return null;
   const params = new URLSearchParams(initData);
@@ -67475,7 +67847,7 @@ function verifyTelegramInitData(initData, botToken) {
   if (!hash) return null;
   const entries = Array.from(params.entries()).filter(([key]) => key !== "hash");
   const dataCheckString = entries.sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => `${key}=${value}`).join("\n");
-  const secretKey = createHash2("sha256").update(botToken).digest();
+  const secretKey = createHash3("sha256").update(botToken).digest();
   const computed = createHmac("sha256", secretKey).update(dataCheckString).digest("hex");
   if (computed !== hash) return null;
   const authDate = Number(params.get("auth_date") ?? "0");
@@ -67948,18 +68320,532 @@ router5.post("/admin/users/:installId/unblock", async (req, res) => {
 });
 var mobile_default = router5;
 
-// src/routes/index.ts
+// src/routes/verification.ts
+var import_express6 = __toESM(require_express2(), 1);
+init_verification();
+init_logger();
 var router6 = (0, import_express6.Router)();
-router6.use(health_default);
-router6.use("/bot", bot_default);
-router6.use("/mobile", mobile_default);
-router6.use(site_access_default);
-router6.use(proxy_default);
-var routes_default = router6;
+router6.get("/verification/tiers", async (_req, res) => {
+  try {
+    const tiers = await listActiveTiers();
+    res.json({
+      tiers: tiers.map((tier) => ({
+        id: tier.id,
+        name: tier.name,
+        description: tier.description,
+        durationHours: tier.duration_hours,
+        steps: tier.shortening_steps,
+        isDefault: tier.is_default
+      }))
+    });
+  } catch {
+    res.status(500).json({ error: "Could not load verification tiers" });
+  }
+});
+router6.post("/verification/start", async (req, res) => {
+  try {
+    const state = await resolveAccessState(req);
+    if (!state.identity) {
+      res.status(401).json({ error: "Sign in with Google first", code: "SITE_LOGIN_REQUIRED" });
+      return;
+    }
+    if (state.banned) {
+      res.status(403).json({ error: "Your account is restricted", code: "SITE_ACCESS_BLOCKED" });
+      return;
+    }
+    if (state.approvalStatus !== "approved") {
+      res.status(403).json({ error: "Approval is required before verification", code: "SITE_ACCESS_NOT_APPROVED" });
+      return;
+    }
+    if (state.premiumActive) {
+      res.status(400).json({ error: "Premium members do not need verification", code: "PREMIUM_NO_VERIFICATION" });
+      return;
+    }
+    const tierId = typeof req.body?.tierId === "string" ? req.body.tierId : null;
+    if (!tierId) {
+      res.status(400).json({ error: "A tierId is required" });
+      return;
+    }
+    const result = await startVerification(state.identity.id, tierId);
+    res.json({
+      sessionId: result.session.id,
+      tier: {
+        id: result.tier.id,
+        name: result.tier.name,
+        durationHours: result.tier.duration_hours
+      },
+      stepNumber: result.stepNumber,
+      totalSteps: result.totalSteps,
+      shortenedUrl: result.shortenedUrl,
+      destinationUrl: result.destinationUrl,
+      vplinkConfigured: Boolean(result.shortenedUrl),
+      vplinkError: result.vplinkError
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "TIER_NOT_FOUND") {
+      res.status(404).json({ error: "Verification tier not found", code: "TIER_NOT_FOUND" });
+      return;
+    }
+    logger.error({ err: message }, "Verification start failed");
+    res.status(500).json({ error: "Could not start verification" });
+  }
+});
+router6.get("/verification/session/:id", async (req, res) => {
+  try {
+    const state = await resolveAccessState(req);
+    if (!state.identity) {
+      res.status(401).json({ error: "Sign in with Google first", code: "SITE_LOGIN_REQUIRED" });
+      return;
+    }
+    const session = await getSession(req.params.id);
+    if (!session || session.user_id !== state.identity.id) {
+      res.status(404).json({ error: "Verification session not found" });
+      return;
+    }
+    const pendingUrl = session.status === "in_progress" ? await getPendingStepUrl(session.id, session.current_step) : null;
+    res.json({
+      sessionId: session.id,
+      status: session.status,
+      currentStep: session.current_step,
+      completedSteps: session.completed_steps,
+      requiredSteps: session.required_steps,
+      expiresAt: session.expires_at,
+      completedAt: session.completed_at,
+      pendingStepUrl: pendingUrl
+    });
+  } catch {
+    res.status(500).json({ error: "Could not load verification session" });
+  }
+});
+router6.get("/verification/step/:token", async (req, res) => {
+  const token = req.params.token;
+  try {
+    const result = await completeStep(token);
+    const base = process.env.PUBLIC_BASE_URL ?? process.env.RENDER_URL ?? "";
+    const frontendBase = base.replace(/\/+$/, "");
+    if (!result.ok) {
+      const code = result.error ?? "INVALID_TOKEN";
+      res.redirect(302, `${frontendBase}/verify?error=${encodeURIComponent(code)}`);
+      return;
+    }
+    if (result.completed && result.session) {
+      res.redirect(302, `${frontendBase}/verify?session=${result.session.id}&done=1`);
+      return;
+    }
+    if (result.session) {
+      res.redirect(302, `${frontendBase}/verify?session=${result.session.id}&step=${result.session.completed_steps}`);
+    } else {
+      res.redirect(302, `${frontendBase}/verify?error=UNKNOWN`);
+    }
+  } catch {
+    const base = process.env.PUBLIC_BASE_URL ?? process.env.RENDER_URL ?? "";
+    res.redirect(302, `${base.replace(/\/+$/, "")}/verify?error=INTERNAL`);
+  }
+});
+router6.post("/verification/finalize", async (req, res) => {
+  try {
+    const state = await resolveAccessState(req);
+    if (!state.identity) {
+      res.status(401).json({ error: "Sign in with Google first", code: "SITE_LOGIN_REQUIRED" });
+      return;
+    }
+    if (state.banned) {
+      res.status(403).json({ error: "Your account is restricted", code: "SITE_ACCESS_BLOCKED" });
+      return;
+    }
+    const sessionId = typeof req.body?.sessionId === "string" ? req.body.sessionId : null;
+    if (!sessionId) {
+      res.status(400).json({ error: "A sessionId is required" });
+      return;
+    }
+    const result = await finalizeSession(state.identity.id, sessionId);
+    if (!result.ok) {
+      const status = result.error === "SESSION_INCOMPLETE" ? 409 : 400;
+      res.status(status).json({ error: "Verification could not be completed", code: result.error });
+      return;
+    }
+    res.json({ verified: true, expiresAt: result.expiresAt });
+  } catch {
+    res.status(500).json({ error: "Could not finalize verification" });
+  }
+});
+var verification_default = router6;
+
+// src/routes/admin-membership.ts
+var import_express7 = __toESM(require_express2(), 1);
+init_supabase_server();
+init_logger();
+var router7 = (0, import_express7.Router)();
+async function requireAdmin5(req, res) {
+  try {
+    const identity = await getSiteIdentity(req);
+    const role = identity ? await getSiteAdminRole(identity) : null;
+    if (!identity || !role) {
+      res.status(403).json({ error: "Admin access is restricted" });
+      return null;
+    }
+    return identity;
+  } catch {
+    res.status(503).json({ error: "Admin access could not be verified" });
+    return null;
+  }
+}
+async function audit(adminId, userId, action, oldValue, newValue, reason = null) {
+  try {
+    await getSupabaseAdmin().from("membership_audit_logs").insert({
+      user_id: userId,
+      admin_id: adminId,
+      action,
+      old_value: oldValue,
+      new_value: newValue,
+      reason
+    });
+  } catch (error) {
+    logger.error({ err: error }, "Membership audit log failed");
+  }
+}
+function parseDurationHours(value) {
+  if (value === null || value === void 0 || value === "") return null;
+  const hours = Number(value);
+  if (!Number.isInteger(hours) || hours < 1 || hours > 8760) return null;
+  return hours;
+}
+router7.post("/admin/membership/users/:userId/premium", async (req, res) => {
+  const admin = await requireAdmin5(req, res);
+  if (!admin) return;
+  const durationHours = parseDurationHours(req.body?.durationHours);
+  if (req.body?.durationHours !== void 0 && req.body?.durationHours !== null && durationHours === null) {
+    res.status(400).json({ error: "durationHours must be 1-8760 or null for permanent" });
+    return;
+  }
+  try {
+    const adminDb = getSupabaseAdmin();
+    const { data: current, error: readError } = await adminDb.from("site_access").select("membership_type,premium_expires_at").eq("user_id", req.params.userId).maybeSingle();
+    if (readError) throw readError;
+    if (!current) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+    const premiumExpiresAt = durationHours === null ? null : new Date(Date.now() + durationHours * 60 * 60 * 1e3).toISOString();
+    const { error } = await adminDb.from("site_access").update({ membership_type: "premium", premium_expires_at: premiumExpiresAt }).eq("user_id", req.params.userId);
+    if (error) throw error;
+    await audit(admin.id, req.params.userId, "membership_upgrade", current.membership_type, "premium");
+    res.json({ ok: true, membership: "premium", premiumExpiresAt });
+  } catch {
+    res.status(500).json({ error: "Could not upgrade membership" });
+  }
+});
+router7.post("/admin/membership/users/:userId/free", async (req, res) => {
+  const admin = await requireAdmin5(req, res);
+  if (!admin) return;
+  try {
+    const adminDb = getSupabaseAdmin();
+    const { data: current, error: readError } = await adminDb.from("site_access").select("membership_type").eq("user_id", req.params.userId).maybeSingle();
+    if (readError) throw readError;
+    if (!current) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+    const { error } = await adminDb.from("site_access").update({ membership_type: "free", premium_expires_at: null }).eq("user_id", req.params.userId);
+    if (error) throw error;
+    await audit(admin.id, req.params.userId, "membership_downgrade", current.membership_type, "free");
+    res.json({ ok: true, membership: "free" });
+  } catch {
+    res.status(500).json({ error: "Could not downgrade membership" });
+  }
+});
+router7.post("/admin/membership/users/:userId/reset-verification", async (req, res) => {
+  const admin = await requireAdmin5(req, res);
+  if (!admin) return;
+  try {
+    const adminDb = getSupabaseAdmin();
+    const { error: sessionError } = await adminDb.from("verification_sessions").update({ status: "revoked" }).eq("user_id", req.params.userId).eq("status", "in_progress");
+    if (sessionError) throw sessionError;
+    const { error: entitlementError } = await adminDb.from("user_access_entitlements").update({ status: "revoked" }).eq("user_id", req.params.userId).eq("status", "active");
+    if (entitlementError) throw entitlementError;
+    await audit(admin.id, req.params.userId, "verification_reset", "active", "revoked");
+    res.json({ ok: true });
+  } catch {
+    res.status(500).json({ error: "Could not reset verification" });
+  }
+});
+router7.post("/admin/membership/users/:userId/extend-verification", async (req, res) => {
+  const admin = await requireAdmin5(req, res);
+  if (!admin) return;
+  const extraHours = parseDurationHours(req.body?.hours);
+  if (extraHours === null) {
+    res.status(400).json({ error: "hours must be an integer from 1 to 8760" });
+    return;
+  }
+  try {
+    const adminDb = getSupabaseAdmin();
+    const { data: entitlement, error: readError } = await adminDb.from("user_access_entitlements").select("id,expires_at").eq("user_id", req.params.userId).eq("status", "active").order("expires_at", { ascending: false }).limit(1).maybeSingle();
+    if (readError) throw readError;
+    if (!entitlement) {
+      res.status(404).json({ error: "No active verification to extend" });
+      return;
+    }
+    const currentExpiry = Math.max(Date.now(), Date.parse(entitlement.expires_at));
+    const newExpiry = new Date(currentExpiry + extraHours * 60 * 60 * 1e3).toISOString();
+    const { error } = await adminDb.from("user_access_entitlements").update({ expires_at: newExpiry }).eq("id", entitlement.id);
+    if (error) throw error;
+    await audit(admin.id, req.params.userId, "verification_extend", entitlement.expires_at, newExpiry);
+    res.json({ ok: true, expiresAt: newExpiry });
+  } catch {
+    res.status(500).json({ error: "Could not extend verification" });
+  }
+});
+router7.post("/admin/membership/users/:userId/revoke-verification", async (req, res) => {
+  const admin = await requireAdmin5(req, res);
+  if (!admin) return;
+  try {
+    const { error } = await getSupabaseAdmin().from("user_access_entitlements").update({ status: "revoked" }).eq("user_id", req.params.userId).eq("status", "active");
+    if (error) throw error;
+    await audit(admin.id, req.params.userId, "verification_revoke", "active", "revoked");
+    res.json({ ok: true });
+  } catch {
+    res.status(500).json({ error: "Could not revoke verification" });
+  }
+});
+router7.get("/admin/membership/tiers", async (req, res) => {
+  if (!await requireAdmin5(req, res)) return;
+  try {
+    const { data, error } = await getSupabaseAdmin().from("verification_tiers").select("*").order("duration_hours", { ascending: true });
+    if (error) throw error;
+    res.json({ tiers: data ?? [] });
+  } catch {
+    res.status(500).json({ error: "Could not load tiers" });
+  }
+});
+router7.post("/admin/membership/tiers", async (req, res) => {
+  const admin = await requireAdmin5(req, res);
+  if (!admin) return;
+  const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+  const description = typeof req.body?.description === "string" ? req.body.description.trim().slice(0, 300) : "";
+  const durationHours = Number(req.body?.durationHours);
+  const steps = Number(req.body?.shorteningSteps);
+  const isActive = req.body?.isActive !== false;
+  const isDefault = req.body?.isDefault === true;
+  if (!name || name.length > 60) {
+    res.status(400).json({ error: "A tier name of 1-60 characters is required" });
+    return;
+  }
+  if (!Number.isInteger(durationHours) || durationHours < 1 || durationHours > 8760) {
+    res.status(400).json({ error: "durationHours must be an integer from 1 to 8760" });
+    return;
+  }
+  if (!Number.isInteger(steps) || steps < 1 || steps > 20) {
+    res.status(400).json({ error: "shorteningSteps must be an integer from 1 to 20" });
+    return;
+  }
+  try {
+    const adminDb = getSupabaseAdmin();
+    if (isDefault) {
+      await adminDb.from("verification_tiers").update({ is_default: false }).eq("is_default", true);
+    }
+    const { data, error } = await adminDb.from("verification_tiers").insert({
+      name,
+      description,
+      duration_hours: durationHours,
+      shortening_steps: steps,
+      is_active: isActive,
+      is_default: isDefault
+    }).select("*").single();
+    if (error) throw error;
+    await audit(admin.id, null, "tier_create", null, name);
+    res.json({ tier: data });
+  } catch (error) {
+    const message = String(error instanceof Error ? error.message : "");
+    if (message.includes("duplicate key")) {
+      res.status(409).json({ error: "A tier with that name already exists" });
+      return;
+    }
+    res.status(500).json({ error: "Could not create tier" });
+  }
+});
+router7.patch("/admin/membership/tiers/:tierId", async (req, res) => {
+  const admin = await requireAdmin5(req, res);
+  if (!admin) return;
+  try {
+    const adminDb = getSupabaseAdmin();
+    const updates = { updated_at: (/* @__PURE__ */ new Date()).toISOString() };
+    if (typeof req.body?.name === "string" && req.body.name.trim()) {
+      const name = req.body.name.trim().slice(0, 60);
+      if (name.length < 1) {
+        res.status(400).json({ error: "Tier name cannot be empty" });
+        return;
+      }
+      updates.name = name;
+    }
+    if (typeof req.body?.description === "string") {
+      updates.description = req.body.description.trim().slice(0, 300);
+    }
+    if (req.body?.durationHours !== void 0) {
+      const durationHours = Number(req.body.durationHours);
+      if (!Number.isInteger(durationHours) || durationHours < 1 || durationHours > 8760) {
+        res.status(400).json({ error: "durationHours must be an integer from 1 to 8760" });
+        return;
+      }
+      updates.duration_hours = durationHours;
+    }
+    if (req.body?.shorteningSteps !== void 0) {
+      const steps = Number(req.body.shorteningSteps);
+      if (!Number.isInteger(steps) || steps < 1 || steps > 20) {
+        res.status(400).json({ error: "shorteningSteps must be an integer from 1 to 20" });
+        return;
+      }
+      updates.shortening_steps = steps;
+    }
+    if (typeof req.body?.isActive === "boolean") updates.is_active = req.body.isActive;
+    if (typeof req.body?.isDefault === "boolean") {
+      if (req.body.isDefault) {
+        await adminDb.from("verification_tiers").update({ is_default: false }).eq("is_default", true);
+      }
+      updates.is_default = req.body.isDefault;
+    }
+    const { data, error } = await adminDb.from("verification_tiers").update(updates).eq("id", req.params.tierId).select("*").maybeSingle();
+    if (error) throw error;
+    if (!data) {
+      res.status(404).json({ error: "Tier not found" });
+      return;
+    }
+    await audit(admin.id, null, "tier_update", null, data.name);
+    res.json({ tier: data });
+  } catch {
+    res.status(500).json({ error: "Could not update tier" });
+  }
+});
+router7.delete("/admin/membership/tiers/:tierId", async (req, res) => {
+  const admin = await requireAdmin5(req, res);
+  if (!admin) return;
+  try {
+    const adminDb = getSupabaseAdmin();
+    const { count, error: usageError } = await adminDb.from("verification_sessions").select("id", { count: "exact", head: true }).eq("tier_id", req.params.tierId);
+    if (usageError) throw usageError;
+    if ((count ?? 0) > 0) {
+      res.status(409).json({ error: "This tier has verification history and cannot be deleted. Disable it instead." });
+      return;
+    }
+    const { error } = await adminDb.from("verification_tiers").delete().eq("id", req.params.tierId);
+    if (error) throw error;
+    await audit(admin.id, null, "tier_delete", null, req.params.tierId);
+    res.json({ ok: true });
+  } catch {
+    res.status(500).json({ error: "Could not delete tier" });
+  }
+});
+router7.get("/admin/membership/stats", async (req, res) => {
+  if (!await requireAdmin5(req, res)) return;
+  try {
+    const adminDb = getSupabaseAdmin();
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const [total, free, premium, pending, rejected, banned, activeVerifications, expiredVerifications] = await Promise.all([
+      adminDb.from("site_access").select("user_id", { count: "exact", head: true }),
+      adminDb.from("site_access").select("user_id", { count: "exact", head: true }).eq("membership_type", "free").eq("status", "approved"),
+      adminDb.from("site_access").select("user_id", { count: "exact", head: true }).eq("membership_type", "premium").eq("status", "approved"),
+      adminDb.from("site_access").select("user_id", { count: "exact", head: true }).eq("status", "pending"),
+      adminDb.from("site_access").select("user_id", { count: "exact", head: true }).eq("status", "denied"),
+      adminDb.from("site_access").select("user_id", { count: "exact", head: true }).eq("account_status", "banned"),
+      adminDb.from("user_access_entitlements").select("id", { count: "exact", head: true }).eq("status", "active").gt("expires_at", now),
+      adminDb.from("user_access_entitlements").select("id", { count: "exact", head: true }).eq("status", "active").lte("expires_at", now)
+    ]);
+    res.json({
+      total: total.count ?? 0,
+      free: free.count ?? 0,
+      premium: premium.count ?? 0,
+      pending: pending.count ?? 0,
+      rejected: rejected.count ?? 0,
+      banned: banned.count ?? 0,
+      activeVerifications: activeVerifications.count ?? 0,
+      expiredVerifications: expiredVerifications.count ?? 0
+    });
+  } catch {
+    res.status(500).json({ error: "Could not load membership statistics" });
+  }
+});
+router7.get("/admin/membership/analytics", async (req, res) => {
+  if (!await requireAdmin5(req, res)) return;
+  try {
+    const adminDb = getSupabaseAdmin();
+    const [sessions, completed, failed, expired, tiers] = await Promise.all([
+      adminDb.from("verification_sessions").select("id,tier_id,status,created_at"),
+      adminDb.from("verification_sessions").select("id", { count: "exact", head: true }).eq("status", "completed"),
+      adminDb.from("verification_sessions").select("id", { count: "exact", head: true }).eq("status", "revoked"),
+      adminDb.from("verification_sessions").select("id", { count: "exact", head: true }).eq("status", "expired"),
+      adminDb.from("verification_tiers").select("id,name,duration_hours,shortening_steps")
+    ]);
+    const allSessions = sessions.data ?? [];
+    const tierStats = (tiers.data ?? []).map((tier) => {
+      const tierSessions = allSessions.filter((session) => session.tier_id === tier.id);
+      const tierCompleted = tierSessions.filter((session) => session.status === "completed").length;
+      return {
+        tierId: tier.id,
+        tierName: tier.name,
+        durationHours: tier.duration_hours,
+        steps: tier.shortening_steps,
+        total: tierSessions.length,
+        completed: tierCompleted,
+        completionRate: tierSessions.length ? Math.round(tierCompleted / tierSessions.length * 100) : 0
+      };
+    });
+    res.json({
+      totalSessions: allSessions.length,
+      successful: completed.count ?? 0,
+      failed: failed.count ?? 0,
+      expired: expired.count ?? 0,
+      completionRate: allSessions.length ? Math.round((completed.count ?? 0) / allSessions.length * 100) : 0,
+      tierStats
+    });
+  } catch {
+    res.status(500).json({ error: "Could not load verification analytics" });
+  }
+});
+router7.get("/admin/membership/audit", async (req, res) => {
+  if (!await requireAdmin5(req, res)) return;
+  try {
+    const limit = Math.min(Number(req.query.limit ?? 100) || 100, 500);
+    const { data, error } = await getSupabaseAdmin().from("membership_audit_logs").select("*").order("created_at", { ascending: false }).limit(limit);
+    if (error) throw error;
+    res.json({ logs: data ?? [] });
+  } catch {
+    res.status(500).json({ error: "Could not load audit logs" });
+  }
+});
+router7.get("/admin/membership/users/:userId/history", async (req, res) => {
+  if (!await requireAdmin5(req, res)) return;
+  try {
+    const adminDb = getSupabaseAdmin();
+    const [sessions, entitlements, bans] = await Promise.all([
+      adminDb.from("verification_sessions").select("id,tier_id,status,required_steps,completed_steps,created_at,completed_at").eq("user_id", req.params.userId).order("created_at", { ascending: false }).limit(50),
+      adminDb.from("user_access_entitlements").select("id,expires_at,status,created_at").eq("user_id", req.params.userId).order("created_at", { ascending: false }).limit(50),
+      adminDb.from("user_bans").select("id,reason,banned_at,unbanned_at").eq("user_id", req.params.userId).order("banned_at", { ascending: false }).limit(20)
+    ]);
+    res.json({
+      sessions: sessions.data ?? [],
+      entitlements: entitlements.data ?? [],
+      bans: bans.data ?? []
+    });
+  } catch {
+    res.status(500).json({ error: "Could not load user history" });
+  }
+});
+var admin_membership_default = router7;
+
+// src/routes/index.ts
+var router8 = (0, import_express8.Router)();
+router8.use(health_default);
+router8.use("/bot", bot_default);
+router8.use("/mobile", mobile_default);
+router8.use(site_access_default);
+router8.use(verification_default);
+router8.use(admin_membership_default);
+router8.use(proxy_default);
+var routes_default = router8;
 
 // src/app.ts
 init_logger();
-var app = (0, import_express7.default)();
+var app = (0, import_express9.default)();
 app.use(
   (0, import_pino_http.default)({
     logger,
@@ -67980,8 +68866,8 @@ app.use(
   })
 );
 app.use((0, import_cors.default)());
-app.use(import_express7.default.json());
-app.use(import_express7.default.urlencoded({ extended: true }));
+app.use(import_express9.default.json());
+app.use(import_express9.default.urlencoded({ extended: true }));
 app.use("/api", async (req, res, next) => {
   const installId = req.header("x-tnc-install-id");
   if (!installId || req.path === "/mobile/open") {
@@ -68007,7 +68893,7 @@ app.use("/api", async (req, res, next) => {
 app.use("/api", routes_default);
 if (process.env.NODE_ENV === "production") {
   const frontendDist = path.resolve(process.cwd(), "artifacts/tnc-web/dist/public");
-  app.use(import_express7.default.static(frontendDist));
+  app.use(import_express9.default.static(frontendDist));
   app.get(/^(?!\/api).*/, (_req, res) => {
     res.sendFile(path.join(frontendDist, "index.html"));
   });

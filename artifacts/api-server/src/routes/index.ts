@@ -4,6 +4,8 @@ import proxyRouter from "./proxy";
 import botRouter from "./bot";
 import mobileRouter from "./mobile";
 import siteAccessRouter from "./site-access";
+import verificationRouter from "./verification";
+import adminMembershipRouter from "./admin-membership";
 
 const router: IRouter = Router();
 
@@ -11,6 +13,8 @@ router.use(healthRouter);
 router.use("/bot", botRouter);
 router.use("/mobile", mobileRouter);
 router.use(siteAccessRouter);
+router.use(verificationRouter);
+router.use(adminMembershipRouter);
 router.use(proxyRouter);
 
 export default router;

@@ -77,6 +77,13 @@ The API server serves both the REST API (`/api/*`) and the React frontend static
 | `TELEGRAM_BOT_TOKEN` | Optional | Enables Telegram bot |
 | `ADMIN_CHAT_ID` | Optional | Telegram admin chat ID |
 | `RENDER_URL` | Optional | Your public URL — Telegram webhook auto-setup |
+| `VPLINK_API_KEY` | For free verification | VPLINK URL-shortening API key; server-only, never expose to the browser |
+| `PUBLIC_BASE_URL` | Recommended | Public site URL used to build verification step links (falls back to `RENDER_URL`) |
+
+### Membership + link verification system
+- Run `docs/supabase-membership-verification.sql` once in the Supabase SQL Editor (idempotent). It adds `membership_type`, `premium_expires_at`, `account_status` to `site_access` and creates the verification tables. Existing users keep their approval status and stay Free.
+- Access priority (enforced server-side in `artifacts/api-server/src/lib/access-control.ts`): Banned → Pending → Rejected → Premium → Free+valid verification → require verification.
+- Free users complete a multi-step VPLINK verification; Premium users skip it. Only admins can change membership or bans.
 
 ### Render
 Config file: `render.yaml` (Blueprint)

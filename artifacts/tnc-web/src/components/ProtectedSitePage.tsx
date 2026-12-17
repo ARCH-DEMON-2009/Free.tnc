@@ -16,11 +16,36 @@ export default function ProtectedSitePage({ children }: { children: ReactNode })
     if (!loading && !session) setLocation(`/login?next=${encodeURIComponent(location)}`);
   }, [loading, session, location, setLocation]);
 
+  // Approved Free members without a valid verification must verify first.
+  const needsVerification =
+    !!access &&
+    access.status === "approved" &&
+    !access.isAdmin &&
+    !access.premiumActive &&
+    !access.hasValidVerification;
+
+  useEffect(() => {
+    if (needsVerification) {
+      setLocation(`/verify?next=${encodeURIComponent(location)}`);
+    }
+  }, [needsVerification, location, setLocation]);
+
   if (loading) return <PageLoader />;
   if (!session) return <PageLoader />;
   if (!access) {
     return (
       <AccessMessage title="We couldn't check your access" message="Your Google account is signed in, but the access service could not be reached." onAction={() => void refreshAccess()} actionLabel="Try again" onSignOut={() => void signOut()} />
+    );
+  }
+  if (access.banned || access.status === "blocked") {
+    const blockMessage = access.blockedUntil
+      ? `Access is blocked until ${new Date(access.blockedUntil).toLocaleString()}. ${access.blockedReason ?? ""}`
+      : `Access is permanently blocked. ${access.blockedReason ?? ""}`;
+    return <AccessMessage title="Account Access Restricted" message={blockMessage} onAction={() => window.open(SUPPORT_URL, "_blank", "noopener,noreferrer")} actionLabel="Contact support" onSignOut={() => void signOut()} />;
+  }
+  if (needsVerification) {
+    return (
+      <AccessMessage title="Verification required" message="Your free access needs a quick verification before you can continue." onAction={() => setLocation(`/verify?next=${encodeURIComponent(location)}`)} actionLabel="Verify now" onSignOut={() => void signOut()} />
     );
   }
   if (access.status === "approved") return children;
@@ -35,10 +60,10 @@ export default function ProtectedSitePage({ children }: { children: ReactNode })
         setHelpNotice(cause instanceof Error ? cause.message : "Could not notify the administrator. Please message the help bot.");
       }
     }
-    return <AccessMessage title="Approval is pending" message="Your access request was sent to the administrator. Learning content will open here after it is approved." onAction={() => void refreshAccess()} actionLabel="Check status" onSignOut={() => void signOut()} onNotifyAdmin={() => void notifyAdmin()} helpNotice={helpNotice} />;
+    return <AccessMessage title="Your Account Is Awaiting Approval" message="Your account has been registered successfully. Please wait while our administration team reviews your account." onAction={() => void refreshAccess()} actionLabel="Refresh status" onSignOut={() => void signOut()} onNotifyAdmin={() => void notifyAdmin()} helpNotice={helpNotice} />;
   }
   if (access.status === "denied") {
-    return <AccessMessage title="Access was denied" message={access.denialReason || "Your request to access learning content was denied."} onAction={() => window.open(SUPPORT_URL, "_blank", "noopener,noreferrer")} actionLabel="Contact support" onSignOut={() => void signOut()} />;
+    return <AccessMessage title="Your Account Has Not Been Approved" message={access.denialReason || "Your request to access learning content was not approved. If you believe this is a mistake, please contact support."} onAction={() => window.open(SUPPORT_URL, "_blank", "noopener,noreferrer")} actionLabel="Contact support" onSignOut={() => void signOut()} />;
   }
   const blockMessage = access.blockedUntil
     ? `Access is blocked until ${new Date(access.blockedUntil).toLocaleString()}. ${access.blockedReason ?? ""}`
