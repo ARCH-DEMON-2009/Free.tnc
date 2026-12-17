@@ -208,9 +208,12 @@ begin
     raise exception 'SESSION_NOT_REDEEMABLE';
   end if;
 
+  -- Only read back the id. v_expires_at is already known. Referencing the
+  -- expires_at column in RETURNING would be ambiguous with the OUT parameter
+  -- of the same name created by RETURNS TABLE(..., expires_at).
   insert into public.user_access_entitlements (user_id, verification_session_id, starts_at, expires_at, status)
   values (p_user_id, p_session_id, now(), v_expires_at, 'active')
-  returning id, expires_at into v_entitlement_id, v_expires_at;
+  returning id into v_entitlement_id;
 
   return query select v_entitlement_id, v_expires_at;
 end;

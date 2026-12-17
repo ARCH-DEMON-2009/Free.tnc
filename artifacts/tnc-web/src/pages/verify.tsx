@@ -91,11 +91,15 @@ export default function VerifyPage() {
     setSessionLoading(true);
     try {
       const result = await customFetch<SessionState>(`/api/verification/session/${encodeURIComponent(id)}`);
-      setSessionState(result);
       if (result.status === "completed") {
+        // Refresh access BEFORE revealing the success view so the entitlement
+        // is already reflected in auth state. Otherwise a stale "verification
+        // required" status could bounce the user back to /verify right after
+        // they successfully verified.
+        await refreshAccess();
         setJustVerified(result.expiresAt);
-        void refreshAccess();
       }
+      setSessionState(result);
       return result;
     } catch {
       setError("Could not load your verification progress. Please try again.");
@@ -159,9 +163,10 @@ export default function VerifyPage() {
   if (!session) return <PageLoader />;
 
   // Session mode (the user was redirected back from a verification step).
-  // Wait for the session record; if it cannot be loaded, offer a retry instead
-  // of hanging on the loader.
-  if (sessionIdParam && !doneParam && !sessionState) {
+  // Wait for the session record in ALL session cases (including done=1) so the
+  // success view only appears after access has been refreshed; if it cannot be
+  // loaded, offer a retry instead of hanging on the loader.
+  if (sessionIdParam && !sessionState) {
     if (sessionLoading) return <PageLoader />;
     return (
       <main className="flex min-h-[80vh] items-center justify-center bg-slate-50 px-4 py-12">
