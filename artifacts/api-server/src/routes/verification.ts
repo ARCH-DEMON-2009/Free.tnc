@@ -69,7 +69,11 @@ router.post("/verification/start", async (req: Request, res: Response): Promise<
       stepNumber: result.stepNumber,
       totalSteps: result.totalSteps,
       shortenedUrl: result.shortenedUrl,
-      destinationUrl: result.destinationUrl,
+      // Never expose the raw destination URL (it embeds the single-use step
+      // token) while VPLINK is working. Only hand it out as a fallback when
+      // shortening failed, so the token cannot be lifted from the response to
+      // complete a step without going through the shortened link.
+      destinationUrl: result.shortenedUrl ? null : result.destinationUrl,
       vplinkConfigured: Boolean(result.shortenedUrl),
       vplinkError: result.vplinkError,
     });
