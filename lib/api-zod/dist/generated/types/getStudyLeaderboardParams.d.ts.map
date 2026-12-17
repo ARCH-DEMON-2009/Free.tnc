@@ -1,0 +1,1 @@
+{"version":3,"file":"getStudyLeaderboardParams.d.ts","sourceRoot":"","sources":["../../../src/generated/types/getStudyLeaderboardParams.ts"],"names":[],"mappings":"AAAA;;;;;;GAMG;AAEH,MAAM,MAAM,yBAAyB,GAAG;IACxC,KAAK,CAAC,EAAE,MAAM,CAAC;IACf,UAAU,CAAC,EAAE,OAAO,CAAC;IACrB,MAAM,CAAC,EAAE,OAAO,GAAG,QAAQ,GAAG,SAAS,GAAG,SAAS,CAAC;CACnD,CAAC"}

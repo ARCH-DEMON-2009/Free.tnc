@@ -43,7 +43,6 @@
   ],
   "cleanupFiles": [
     "node_modules",
-    "public",
     "artifacts/api-server/dist",
     "artifacts/tnc-web/dist",
     "artifacts/mockup-sandbox/dist",

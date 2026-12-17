@@ -12,6 +12,7 @@ export * from './adminUserItem';
 export * from './authResponse';
 export * from './course';
 export * from './errorResponse';
+export * from './getStudyLeaderboardParams';
 export * from './healthStatus';
 export * from './listQuizzesParams';
 export * from './listSessionsParams';
