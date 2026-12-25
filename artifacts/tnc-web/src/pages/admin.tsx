@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { Component, type ReactNode, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useGetAdminStats, useTogglePromo, useGetPromoStatus, getGetPromoStatusQueryKey, customFetch } from "@/lib/api-client";
 import { Shield, Users, BookOpen, Video, ShoppingCart, LogOut, ToggleLeft, ToggleRight, RefreshCw, Calendar, Plus, Minus, Clock, Search, ChevronLeft, ChevronRight, Snowflake } from "lucide-react";
@@ -12,6 +12,41 @@ import { useSiteAuth } from "@/components/SiteAuthProvider";
 import SiteAdminPage from "@/pages/site-admin";
 import { signInWithGoogle } from "@/lib/supabase";
 import GoogleMark from "@/components/GoogleMark";
+
+type AdminErrorBoundaryProps = { children: ReactNode };
+type AdminErrorBoundaryState = { hasError: boolean; error?: Error };
+
+class AdminErrorBoundary extends Component<AdminErrorBoundaryProps, AdminErrorBoundaryState> {
+  state: AdminErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(error: Error): AdminErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-slate-50 px-4 py-20 text-center">
+          <h1 className="text-xl font-black text-gray-900">Admin panel encountered an error</h1>
+          <p className="mt-2 text-sm text-gray-500">{this.state.error?.message ?? "Something went wrong."}</p>
+          <div className="mt-6 flex justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+            >
+              Try again
+            </button>
+            <Link href="/" className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700">
+              Back to site
+            </Link>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const QUICK_DAYS = [7, 14, 30, 60, 90];
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
@@ -564,7 +599,7 @@ export default function AdminPage() {
   const { session, access, loading, signOut } = useSiteAuth();
   if (loading && session) return <div className="min-h-screen bg-slate-50 p-12 text-center text-sm text-slate-500">Checking admin access...</div>;
   if (session) {
-    if (access?.isAdmin) return <SiteAdminPage />;
+    if (access?.isAdmin) return <AdminErrorBoundary><SiteAdminPage /></AdminErrorBoundary>;
     return <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-950 px-4 text-center text-white"><h1 className="text-2xl font-black">Admin access required</h1><p className="text-sm text-white/70">Sign in with shashanksv2009@gmail.com to manage site access.</p><button onClick={() => void signOut()} className="mt-2 border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10">Sign out</button></div>;
   }
   return <AdminLogin />;
