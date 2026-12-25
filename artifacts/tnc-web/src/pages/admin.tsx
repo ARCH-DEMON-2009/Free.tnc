@@ -6,7 +6,7 @@ import { getAdminToken, clearAdminToken } from "@/lib/auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useWinterEffects } from "@/components/WinterEffectsProvider";
 import { useSiteAuth } from "@/components/SiteAuthProvider";
 import SiteAdminPage from "@/pages/site-admin";
@@ -478,17 +478,18 @@ function PromoManager() {
 function AdminDashboard() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const [location, setLocation] = useLocation();
   const { enabled: winterEffectsEnabled, toggle: toggleWinterEffects } = useWinterEffects();
 
   const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useGetAdminStats();
 
   function handleLogout() {
     clearAdminToken();
-    window.location.reload();
+    setLocation("/");
   }
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "hsl(var(--background))" }}>
+    <div className="min-h-screen overflow-x-hidden" style={{ backgroundColor: "hsl(var(--background))" }}>
       {/* Header */}
       <div className="tnc-brand-gradient text-white px-4 py-4 flex items-center justify-between shadow-lg">
         <div className="flex items-center gap-3">
@@ -533,11 +534,11 @@ function AdminDashboard() {
                 </button>
               </div>
               {statsLoading ? (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {[1, 2, 3, 4].map((i) => <div key={i} className="h-28 skeleton rounded-2xl" />)}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <StatCard icon={Users} label="Total Students" value={stats?.totalUsers ?? 0} color="bg-blue-600" />
                   <StatCard icon={BookOpen} label="Courses" value={stats?.totalCourses ?? 0} color="bg-indigo-600" />
                   <StatCard icon={Video} label="Video Sessions" value={(stats?.totalSessions ?? 59806).toLocaleString()} color="bg-purple-600" note="From live CRM" />
