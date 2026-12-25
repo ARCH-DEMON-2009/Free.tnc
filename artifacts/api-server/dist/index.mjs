@@ -65089,7 +65089,7 @@ async function sendAccessDecisionEmail(input) {
   const message = approved ? `You can now sign in to TNC Nursing and access learning content. ${approvalDuration}` : denied ? "Your request to access learning content was denied." : unapproved ? "Your approval has been removed, and your account is pending a new access decision. Learning content is unavailable until you are approved again." : blocked ? `You can no longer access learning content. ${blockDuration}` : `The block on your account has been removed. Your access status is ${input.restoredStatus ?? "restored"}.`;
   const reason = input.reason?.trim();
   const detail = reason && (denied || unapproved || blocked || input.decision === "unblocked") ? `<p><strong>${input.decision === "unblocked" ? "Previous block reason" : "Reason"}:</strong> ${escapeHtml(reason)}</p>` : "";
-  const action = approved || input.decision === "unblocked" ? '<p><a href="https://courses.tncnursing.site/videos">Open TNC Nursing</a></p>' : '<p>If you think this was a mistake, message <a href="https://t.me/Tncnursingbot">TNC Nursing support</a>.</p>';
+  const action = approved || input.decision === "unblocked" ? '<p><a href="https://tnc.zxkai.xyz/videos">Open TNC Nursing</a></p>' : '<p>If you think this was a mistake, message <a href="https://t.me/Tncnursingbot">TNC Nursing support</a>.</p>';
   const html = [
     '<!doctype html><html lang="en"><body style="margin:0;background:#f1f5f9;padding:32px 16px;font-family:Arial,sans-serif;color:#0f172a">',
     '<main style="max-width:560px;margin:0 auto;background:#fff;padding:32px;border:1px solid #e2e8f0">',
@@ -65108,7 +65108,7 @@ async function sendAccessDecisionEmail(input) {
     approved ? approvalDuration : "",
     blocked ? blockDuration : "",
     reason && (denied || unapproved || blocked || input.decision === "unblocked") ? `${input.decision === "unblocked" ? "Previous block reason" : "Reason"}: ${reason}` : "",
-    approved || input.decision === "unblocked" ? "Open TNC Nursing: https://courses.tncnursing.site/videos" : "If you think this was a mistake, message https://t.me/Tncnursingbot"
+    approved || input.decision === "unblocked" ? "Open TNC Nursing: https://tnc.zxkai.xyz/videos" : "If you think this was a mistake, message https://t.me/Tncnursingbot"
   ].filter(Boolean).join("\n");
   try {
     const response = await fetch("https://api.resend.com/emails", {
@@ -67379,7 +67379,7 @@ ${lines.join("\n")}`);
 
 // src/lib/bot.ts
 var BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN ?? process.env.BOT_TOKEN;
-var APP_URL = process.env.PUBLIC_APP_URL ?? process.env.APP_URL ?? process.env.RENDER_URL ?? "https://courses.tncnursing.site";
+var APP_URL = process.env.PUBLIC_APP_URL ?? process.env.APP_URL ?? process.env.RENDER_URL ?? "https://tnc.zxkai.xyz";
 var bot = null;
 function escapeMarkdownV2(text) {
   return text.replace(/[_*[\]()~`>#+\-=|{}.!]/g, "\\$&");
@@ -68927,7 +68927,7 @@ app_default.listen(port, (err) => {
   logger.info({ port }, "Server listening");
   const botInstance = initBot();
   if (botInstance) {
-    const webhookBaseUrl = process.env.BOT_WEBHOOK_URL ?? process.env.RENDER_EXTERNAL_URL ?? (process.env.RENDER_EXTERNAL_HOSTNAME ? `https://${process.env.RENDER_EXTERNAL_HOSTNAME}` : void 0) ?? process.env.RENDER_URL ?? (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : void 0) ?? process.env.PUBLIC_APP_URL ?? "https://courses.tncnursing.site";
+    const webhookBaseUrl = process.env.BOT_WEBHOOK_URL ?? process.env.RENDER_EXTERNAL_URL ?? (process.env.RENDER_EXTERNAL_HOSTNAME ? `https://${process.env.RENDER_EXTERNAL_HOSTNAME}` : void 0) ?? process.env.RENDER_URL ?? (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : void 0) ?? process.env.PUBLIC_APP_URL ?? "https://tnc.zxkai.xyz";
     void setupWebhook(`${webhookBaseUrl.replace(/\/$/, "")}/api/bot/webhook`);
   }
 });

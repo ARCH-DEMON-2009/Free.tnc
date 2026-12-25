@@ -34,7 +34,7 @@ app.listen(port, (err) => {
       process.env.RENDER_URL ??
       (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : undefined) ??
       process.env.PUBLIC_APP_URL ??
-      "https://courses.tncnursing.site";
+      "https://tnc.zxkai.xyz";
     void setupWebhook(`${webhookBaseUrl.replace(/\/$/, "")}/api/bot/webhook`);
   }
 });

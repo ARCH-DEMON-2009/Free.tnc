@@ -13,7 +13,7 @@ import { isAdmin } from "./admin";
 import { handleSiteAccessCommand } from "./site-access-bot";
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN ?? process.env.BOT_TOKEN;
-const APP_URL = process.env.PUBLIC_APP_URL ?? process.env.APP_URL ?? process.env.RENDER_URL ?? "https://courses.tncnursing.site";
+const APP_URL = process.env.PUBLIC_APP_URL ?? process.env.APP_URL ?? process.env.RENDER_URL ?? "https://tnc.zxkai.xyz";
 
 export let bot: Telegraf | null = null;
 

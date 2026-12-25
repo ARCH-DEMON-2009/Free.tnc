@@ -68,7 +68,7 @@ export async function sendAccessDecisionEmail(input: AccessDecisionEmail): Promi
     ? `<p><strong>${input.decision === "unblocked" ? "Previous block reason" : "Reason"}:</strong> ${escapeHtml(reason)}</p>`
     : "";
   const action = approved || input.decision === "unblocked"
-    ? '<p><a href="https://courses.tncnursing.site/videos">Open TNC Nursing</a></p>'
+    ? '<p><a href="https://tnc.zxkai.xyz/videos">Open TNC Nursing</a></p>'
     : '<p>If you think this was a mistake, message <a href="https://t.me/Tncnursingbot">TNC Nursing support</a>.</p>';
   const html = [
     '<!doctype html><html lang="en"><body style="margin:0;background:#f1f5f9;padding:32px 16px;font-family:Arial,sans-serif;color:#0f172a">',
@@ -88,7 +88,7 @@ export async function sendAccessDecisionEmail(input: AccessDecisionEmail): Promi
     approved ? approvalDuration : "",
     blocked ? blockDuration : "",
     reason && (denied || unapproved || blocked || input.decision === "unblocked") ? `${input.decision === "unblocked" ? "Previous block reason" : "Reason"}: ${reason}` : "",
-    approved || input.decision === "unblocked" ? "Open TNC Nursing: https://courses.tncnursing.site/videos" : "If you think this was a mistake, message https://t.me/Tncnursingbot",
+    approved || input.decision === "unblocked" ? "Open TNC Nursing: https://tnc.zxkai.xyz/videos" : "If you think this was a mistake, message https://t.me/Tncnursingbot",
   ].filter(Boolean).join("\n");
 
   try {

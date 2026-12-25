@@ -23,7 +23,7 @@ import {
 } from 'react-native';
 import { AdBanner, initAds, showInterstitial, showRewardedAd } from './src/ads';
 
-const API_BASE = 'https://courses.tncnursing.site';
+const API_BASE = 'https://tnc.zxkai.xyz';
 const EXAM_URL = 'https://test.tncnursing.site';
 const COLORS = {
   ink: '#17242A',
