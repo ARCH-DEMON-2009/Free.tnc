@@ -204,6 +204,7 @@ export default function SiteAdminPage() {
   const [selectedAction, setSelectedAction] = useState<"approve" | "block" | null>(null);
   const [busyId, setBusyId] = useState("");
   const [search, setSearch] = useState("");
+  const [membershipFilter, setMembershipFilter] = useState<"all" | "free" | "premium">("all");
   const [activityUserId, setActivityUserId] = useState<string | null>(null);
   const [activity, setActivity] = useState<SiteUserActivity | null>(null);
   const [activityLoading, setActivityLoading] = useState(false);
@@ -311,7 +312,11 @@ export default function SiteAdminPage() {
   useEffect(() => { void refreshSiteAdmins(); }, [canManageSiteAdmins]);
 
   const normalizedSearch = search.trim().toLowerCase();
-  const visibleUsers = users.filter((user) => `${user.displayName} ${user.email}`.toLowerCase().includes(normalizedSearch));
+  const visibleUsers = users.filter((user) => {
+    const matchesSearch = `${user.displayName} ${user.email}`.toLowerCase().includes(normalizedSearch);
+    const matchesMembership = membershipFilter === "all" || user.membershipType === membershipFilter;
+    return matchesSearch && matchesMembership;
+  });
 
   async function toggleActivity(userId: string) {
     if (activityUserId === userId) {
@@ -405,6 +410,10 @@ export default function SiteAdminPage() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [zoomedProfile]);
 
+  const availableTabs: Array<[AdminTab, string]> = canManageSiteAdmins
+    ? [["users", "Users"], ["tiers", "Tiers"], ["analytics", "Analytics"], ["audit", "Audit logs"]]
+    : [["users", "Users"]];
+
   if (!access?.isAdmin) {
     return (
       <main className="min-h-screen bg-slate-950 px-4 py-20 text-center text-white">
@@ -438,14 +447,9 @@ export default function SiteAdminPage() {
 
       <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as AdminTab)} className="flex flex-col">
         <nav className="border-b border-slate-200 bg-white sticky top-[56px] sm:top-[64px] z-10" aria-label="Admin sections">
-          <div className="w-full overflow-x-auto scrollbar-hide pb-2 sm:pb-3">
-            <TabsList className="gap-0.5 sm:gap-1">
-              {([
-                ["users", "Users"],
-                ["tiers", "Tiers"],
-                ["analytics", "Analytics"],
-                ["audit", "Audit logs"],
-              ] as Array<[AdminTab, string]>).map(([tab, label]) => (
+          <div className="w-full pb-2 sm:pb-3">
+            <TabsList className="w-full flex flex-wrap gap-0.5 sm:gap-1">
+              {availableTabs.map(([tab, label]) => (
                 <TabsTrigger key={tab} value={tab} className="whitespace-nowrap px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold transition-all data-[state=active]:bg-emerald-50 data-[state=active]:text-emerald-900 data-[state=active]:border-emerald-800">
                   {label}
                 </TabsTrigger>
@@ -460,7 +464,7 @@ export default function SiteAdminPage() {
                   <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">Access management</p>
                   <h2 className="mt-1 text-2xl font-black">Google account requests</h2>
                 </div>
-                <nav className="flex flex-wrap gap-1 overflow-x-auto scrollbar-hide pb-1" aria-label="Filter users by access status">
+                <nav className="flex flex-wrap gap-1 pb-1" aria-label="Filter users by access status">
                   {FILTERS.map((status) => (
                     <button
                       key={status}
@@ -471,6 +475,22 @@ export default function SiteAdminPage() {
                     </button>
                   ))}
                 </nav>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5" aria-label="Filter users by membership plan">
+                <span className="mr-1 text-[10px] sm:text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Membership</span>
+                {(["all", "free", "premium"] as const).map((plan) => (
+                  <button
+                    key={plan}
+                    type="button"
+                    onClick={() => setMembershipFilter(plan)}
+                    aria-pressed={membershipFilter === plan}
+                    className={`inline-flex items-center gap-1 whitespace-nowrap border px-3 py-1.5 text-xs font-bold capitalize transition-colors rounded-lg ${membershipFilter === plan ? "border-emerald-800 bg-emerald-50 text-emerald-900" : "border-slate-300 text-slate-600 hover:bg-slate-50"}`}
+                  >
+                    {plan === "premium" && <Crown size={12} />}
+                    {plan}
+                  </button>
+                ))}
               </div>
 
               <section className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4" aria-label="Membership totals">
@@ -721,15 +741,19 @@ export default function SiteAdminPage() {
               )}
             </TabsContent>
 
-            <TabsContent value="tiers" forceMount className="mt-8">
-              <TierManager />
-            </TabsContent>
-            <TabsContent value="analytics" forceMount className="mt-8">
-              <VerificationAnalytics />
-            </TabsContent>
-            <TabsContent value="audit" forceMount className="mt-8">
-              <AuditLogs />
-            </TabsContent>
+            {canManageSiteAdmins && (
+              <>
+                <TabsContent value="tiers" forceMount className="mt-8">
+                  <TierManager />
+                </TabsContent>
+                <TabsContent value="analytics" forceMount className="mt-8">
+                  <VerificationAnalytics />
+                </TabsContent>
+                <TabsContent value="audit" forceMount className="mt-8">
+                  <AuditLogs />
+                </TabsContent>
+              </>
+            )}
       </Tabs>
 
       {zoomedProfile && (

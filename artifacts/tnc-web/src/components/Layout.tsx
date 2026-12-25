@@ -471,10 +471,10 @@ export default function Layout({ children }: LayoutProps) {
       )}
 
       {/* Mobile Bottom Tabs */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg z-40 flex overflow-x-auto" style={{ backgroundColor: "hsl(var(--card))" }}>
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg z-40 grid grid-cols-5" style={{ backgroundColor: "hsl(var(--card))" }}>
         {navItems.map(({ path, label, icon: Icon, external }) => {
           const active = !external && (location === path || (path !== "/" && location.startsWith(path)));
-          const baseClass = `flex-1 min-w-[64px] flex flex-col items-center justify-center py-2 text-xs font-medium transition-colors ${
+          const baseClass = `flex min-w-0 flex-col items-center justify-center overflow-hidden px-0.5 py-1.5 text-xs font-medium transition-colors ${
             active ? "text-blue-600" : "text-gray-500"
           }`;
           if (external) {
@@ -485,8 +485,8 @@ export default function Layout({ children }: LayoutProps) {
                 className={baseClass}
                 data-testid={`tab-${label.toLowerCase()}`}
               >
-                <Brain size={20} strokeWidth={1.8} />
-                <span className="mt-0.5 text-[10px]">{label}</span>
+                <Brain size={18} strokeWidth={1.8} className="shrink-0" />
+                <span className="mt-0.5 w-full truncate text-center text-[9px] leading-tight">{label}</span>
               </button>
             );
           }
@@ -497,15 +497,15 @@ export default function Layout({ children }: LayoutProps) {
               className={baseClass}
               data-testid={`tab-${label.toLowerCase()}`}
             >
-              <Icon size={20} strokeWidth={active ? 2.5 : 1.8} />
-              <span className="mt-0.5 text-[10px]">{label}</span>
+              <Icon size={18} strokeWidth={active ? 2.5 : 1.8} className="shrink-0" />
+              <span className="mt-0.5 w-full truncate text-center text-[9px] leading-tight">{label}</span>
             </Link>
           );
         })}
       </nav>
 
       {/* Bottom padding for mobile tabs */}
-      <div className="md:hidden h-16" />
+      <div className="md:hidden h-24" />
     </div>
   );
 }
