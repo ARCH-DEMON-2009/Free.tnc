@@ -96,7 +96,7 @@ function UserActivityPanel({ activity }: { activity: SiteUserActivity }) {
 
   return (
     <section className="mt-4 border border-slate-100 bg-white rounded-xl p-4 sm:p-6" aria-label="Saved user study activity">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         <div className="bg-slate-50 p-3 rounded-lg">
           <p className="text-lg font-black">{videos.length}</p>
           <p className="text-xs text-slate-500">Videos watched</p>
@@ -414,44 +414,44 @@ export default function SiteAdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 overflow-x-hidden">
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-4 sm:px-8 sticky top-0 z-20">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center bg-emerald-800 text-white rounded-lg">
-            <Shield size={18} />
+    <main className="min-h-screen bg-slate-50 text-slate-900 overflow-x-hidden px-3 sm:px-6 py-3 sm:py-4">
+      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-0 sm:px-0 py-2 sm:py-3 sticky top-0 z-20">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center bg-emerald-800 text-white rounded-lg">
+            <Shield size={16} />
           </div>
-          <div>
-            <h1 className="font-black">Site access</h1>
-            <p className="text-xs text-slate-500">{access.email}</p>
+          <div className="hidden sm:block">
+            <h1 className="font-black text-sm sm:text-base">Site access</h1>
+            <p className="text-[10px] sm:text-xs text-slate-500">{access.email}</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <button onClick={() => void refresh()} title="Refresh requests" aria-label="Refresh requests" className="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
-            <RefreshCw size={17} />
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button onClick={() => void refresh()} title="Refresh requests" aria-label="Refresh requests" className="p-1.5 sm:p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+            <RefreshCw size={16} />
           </button>
-          <button onClick={() => void signOut()} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-950 hover:bg-slate-100 px-3 py-1.5 rounded-lg transition-colors">
-            <LogOut size={16} /> Sign out
+          <button onClick={() => void signOut()} className="hidden sm:inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-950 hover:bg-slate-100 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg transition-colors">
+            <LogOut size={15} /> Sign out
           </button>
         </div>
       </header>
 
-      <nav className="border-b border-slate-200 bg-white px-4 sm:px-8 sticky top-12 z-10" aria-label="Admin sections">
-        <div className="mx-auto flex max-w-6xl overflow-x-auto scrollbar-hide pb-2">
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as AdminTab)} className="flex gap-1 min-w-[600px]">
-            <TabsList>
+      <nav className="border-b border-slate-200 bg-white px-0 sm:px-0 sticky top-[56px] sm:top-[64px] z-10" aria-label="Admin sections">
+        <div className="w-full flex overflow-x-auto scrollbar-hide pb-2 sm:pb-3">
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as AdminTab)} className="flex gap-1 min-w-[520px]">
+            <TabsList className="gap-0.5 sm:gap-1">
               {([
                 ["users", "Users"],
-                ["tiers", "Verification tiers"],
+                ["tiers", "Tiers"],
                 ["analytics", "Analytics"],
                 ["audit", "Audit logs"],
               ] as Array<[AdminTab, string]>).map(([tab, label]) => (
-                <TabsTrigger key={tab} value={tab} className="whitespace-nowrap px-4 py-3 text-sm font-semibold transition-all data-[state=active]:bg-emerald-50 data-[state=active]:text-emerald-900 data-[state=active]:border-emerald-800">
+                <TabsTrigger key={tab} value={tab} className="whitespace-nowrap px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold transition-all data-[state=active]:bg-emerald-50 data-[state=active]:text-emerald-900 data-[state=active]:border-emerald-800">
                   {label}
                 </TabsTrigger>
               ))}
             </TabsList>
 
-            <TabsContent value="users" forceMount className="mt-8 space-y-6">
+            <TabsContent value="users" forceMount className="mt-6 sm:mt-8 space-y-6">
               <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-300 pb-4 mb-6">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">Access management</p>
@@ -462,7 +462,7 @@ export default function SiteAdminPage() {
                     <button
                       key={status}
                       onClick={() => setFilter(status)}
-                      className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold capitalize transition-all ${filter === status ? "border-emerald-800 text-emerald-900" : "border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50"}`}
+                      className={`whitespace-nowrap border-b-2 px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold capitalize transition-all ${filter === status ? "border-emerald-800 text-emerald-900" : "border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50"}`}
                     >
                       {status}
                     </button>
@@ -470,7 +470,7 @@ export default function SiteAdminPage() {
                 </nav>
               </div>
 
-              <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Membership totals">
+              <section className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4" aria-label="Membership totals">
                 {([
                   ["Free members", membershipStats?.free],
                   ["Premium members", membershipStats?.premium],
@@ -484,7 +484,7 @@ export default function SiteAdminPage() {
                 ))}
               </section>
 
-              <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="User access totals">
+              <section className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" aria-label="User access totals">
                 {([
                   ["Total users", stats?.total, Users, "text-slate-800", "bg-slate-100"],
                   ["Pending", stats?.pending, Clock3, "text-amber-800", "bg-amber-50"],
@@ -512,7 +512,7 @@ export default function SiteAdminPage() {
                       <h3 className="mt-1 text-lg font-black">Admin roles</h3>
                       <p className="mt-1 text-xs text-slate-500">Only the superadmin can grant or remove admin privileges.</p>
                     </div>
-                    <form onSubmit={(event) => { event.preventDefault(); void setUserAdmin(adminEmail.trim(), true); }} className="flex w-full max-w-lg gap-2">
+                    <form onSubmit={(event) => { event.preventDefault(); void setUserAdmin(adminEmail.trim(), true); }} className="flex flex-col sm:flex-row w-full max-w-lg gap-2 sm:gap-2">
                       <input
                         type="email"
                         required
@@ -522,7 +522,7 @@ export default function SiteAdminPage() {
                         aria-label="Email to make admin"
                         className="min-w-0 flex-1 border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-700 rounded-lg"
                       />
-                      <button type="submit" disabled={adminRoleLoading} className="shrink-0 bg-blue-800 px-4 py-2 text-sm font-bold text-white hover:bg-blue-900 disabled:opacity-50 rounded-lg transition-colors">
+                      <button type="submit" disabled={adminRoleLoading} className="shrink-0 bg-blue-800 px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-blue-900 disabled:opacity-50 rounded-lg transition-colors">
                         Make admin
                       </button>
                     </form>
@@ -580,90 +580,90 @@ export default function SiteAdminPage() {
               ) : (
                 <div className="mt-5 divide-y divide-slate-200 border border-slate-200 bg-white rounded-xl overflow-hidden">
                   {visibleUsers.map((user) => (
-                    <article key={user.userId} className="px-4 py-5 sm:px-6 border-b last:border-0">
-                      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-4">
+                    <article key={user.userId} className="px-4 py-4 sm:px-6 sm:py-5 border-b last:border-0">
+                      <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:gap-4">
                         {user.avatarUrl ? (
-                          <button type="button" onClick={() => setZoomedProfile({ url: user.avatarUrl!, name: user.displayName || user.email })} aria-label={`Zoom ${user.displayName || user.email}'s profile picture`} className="h-12 w-12 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2">
+                          <button type="button" onClick={() => setZoomedProfile({ url: user.avatarUrl!, name: user.displayName || user.email })} aria-label={`Zoom ${user.displayName || user.email}'s profile picture`} className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2">
                             <img src={user.avatarUrl} alt={`${user.displayName || user.email} profile`} referrerPolicy="no-referrer" className="h-full w-full rounded-full object-cover" loading="lazy" />
                           </button>
                         ) : (
-                          <div aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-900">
+                          <div aria-hidden="true" className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-900">
                             {(user.displayName || user.email).slice(0, 1).toUpperCase()}
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="break-all font-bold">{user.displayName || user.email}</h3>
-                            <span className="break-all text-sm text-slate-600">{user.displayName ? user.email : ""}</span>
-                            <span className={`px-2 py-1 text-xs font-bold uppercase ${user.status === "approved" ? "bg-emerald-100 text-emerald-800" : user.status === "denied" || user.status === "blocked" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}`}>
+                            <h3 className="break-all font-bold text-base sm:text-lg">{user.displayName || user.email}</h3>
+                            <span className="break-all text-[10px] sm:text-sm text-slate-600">{user.displayName ? user.email : ""}</span>
+                            <span className={`px-2 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold uppercase ${user.status === "approved" ? "bg-emerald-100 text-emerald-800" : user.status === "denied" || user.status === "blocked" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}`}>
                               {user.status}
                             </span>
                             {user.membershipType === "premium" && (
-                              <span className="inline-flex items-center gap-1 bg-amber-100 px-2 py-1 text-xs font-bold uppercase text-amber-800 rounded">
-                                <Crown size={11} /> Premium
+                              <span className="inline-flex items-center gap-0.5 sm:gap-1 bg-amber-100 px-2 py-0.5 sm:px-2 sm:py-1 text-[10px] sm:text-xs font-bold uppercase text-amber-800 rounded">
+                                <Crown size={10} /> Premium
                               </span>
                             )}
                             {user.banned && (
-                              <span className="bg-red-100 px-2 py-1 text-xs font-bold uppercase text-red-800 rounded">
+                              <span className="bg-red-100 px-2 py-0.5 sm:px-2 sm:py-1 text-[10px] sm:text-xs font-bold uppercase text-red-800 rounded">
                                 Banned
                               </span>
                             )}
                             {user.adminRole && (
-                              <span className="bg-blue-100 px-2 py-1 text-xs font-bold uppercase text-blue-800 rounded">
+                              <span className="bg-blue-100 px-2 py-0.5 sm:px-2 sm:py-1 text-[10px] sm:text-xs font-bold uppercase text-blue-800 rounded">
                                 {user.adminRole.replace("_", " ")}
                               </span>
                             )}
                           </div>
-                          <p className="mt-1 text-xs text-slate-500">Requested {new Date(user.requestedAt).toLocaleString()}</p>
+                          <p className="mt-1 text-[10px] sm:text-xs text-slate-500">Requested {new Date(user.requestedAt).toLocaleString()}</p>
                           {user.status === "approved" && (
-                            <p className="mt-2 text-xs text-emerald-800">{user.approvedUntil ? `Approved until ${new Date(user.approvedUntil).toLocaleString()}` : "Permanent approval"}</p>
+                            <p className="mt-1 text-[10px] sm:text-xs text-emerald-800">{user.approvedUntil ? `Approved until ${new Date(user.approvedUntil).toLocaleString()}` : "Permanent approval"}</p>
                           )}
                           {user.status === "approved" && (
-                            <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-600">
+                            <p className="mt-1 flex flex-wrap items-center gap-1 text-[10px] sm:text-xs text-slate-600">
                               <span className="font-semibold">Batches:</span>
                               {user.allBatches ? (
-                                <span className="bg-slate-100 px-2 py-0.5 font-semibold text-slate-700 rounded">All batches</span>
+                                <span className="bg-slate-100 px-2 py-0.5 sm:px-2 sm:py-1 font-semibold text-slate-700 rounded">All batches</span>
                               ) : (
                                 (user.batches ?? []).map((batch) => (
-                                  <span key={batch.courseId} className="bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800 rounded">
+                                  <span key={batch.courseId} className="bg-emerald-50 px-2 py-0.5 sm:px-2 sm:py-1 font-semibold text-emerald-800 rounded">
                                     {batch.courseName || batch.courseId}
                                   </span>
                                 ))
                               )}
                             </p>
                           )}
-                          {user.denialReason && <p className="mt-2 text-sm text-red-800">Denied: {user.denialReason}</p>}
+                          {user.denialReason && <p className="mt-1 text-[10px] sm:text-xs text-red-800">Denied: {user.denialReason}</p>}
                           {user.blockedReason && (
-                            <p className="mt-2 text-sm text-red-800">
+                            <p className="mt-1 text-[10px] sm:text-xs text-red-800">
                               Block reason: {user.blockedReason}{user.blockedUntil ? ` · Until ${new Date(user.blockedUntil).toLocaleString()}` : " · Permanent"}
                             </p>
                           )}
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                          <button disabled={!!busyId} onClick={() => setDetailsUserId(detailsUserId === user.userId ? null : user.userId)} className="border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-lg transition-colors">
+                        <div className="flex flex-wrap gap-1.5 sm:gap-2 w-full lg:w-auto justify-end sm:justify-start lg:justify-end">
+                          <button disabled={!!busyId} onClick={() => setDetailsUserId(detailsUserId === user.userId ? null : user.userId)} className="border border-slate-300 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-lg transition-colors min-w-[auto]">
                             {detailsUserId === user.userId ? "Hide details" : "Details"}
                           </button>
                           {access.adminRole === "super_admin" && (
-                            <button disabled={!!busyId} onClick={() => void toggleActivity(user.userId)} className="inline-flex items-center gap-1.5 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 rounded-lg transition-colors">
-                              <BookOpen size={14} /> Activity
+                            <button disabled={!!busyId} onClick={() => void toggleActivity(user.userId)} className="inline-flex items-center gap-1 sm:gap-1.5 border border-slate-300 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 rounded-lg transition-colors">
+                              <BookOpen size={13} /> Activity
                             </button>
                           )}
-                          <button disabled={!!busyId} onClick={() => { const opening = !(selectedId === user.userId && selectedAction === "approve"); setSelectedId(opening ? user.userId : null); setSelectedAction(opening ? "approve" : null); setReason(""); const existing = user.batches ?? []; setSelectedBatchIds(existing.map((batch) => batch.courseId)); setBatchScope(existing.length ? "specific" : "all"); setBatchSearch(""); }} className="inline-flex items-center gap-1.5 bg-emerald-800 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-900 disabled:opacity-50 rounded-lg transition-colors">
-                            <Check size={14} /> {user.status === "approved" ? "Set approval period" : "Approve"}
+                          <button disabled={!!busyId} onClick={() => { const opening = !(selectedId === user.userId && selectedAction === "approve"); setSelectedId(opening ? user.userId : null); setSelectedAction(opening ? "approve" : null); setReason(""); const existing = user.batches ?? []; setSelectedBatchIds(existing.map((batch) => batch.courseId)); setBatchScope(existing.length ? "specific" : "all"); setBatchSearch(""); }} className="inline-flex items-center gap-1 sm:gap-1.5 bg-emerald-800 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold text-white hover:bg-emerald-900 disabled:opacity-50 rounded-lg transition-colors">
+                            <Check size={13} /> {user.status === "approved" ? "Set approval" : "Approve"}
                           </button>
                           {user.status === "approved" && (
-                            <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "unapprove")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50">
-                              <X size={14} /> Unapprove
+                            <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "unapprove")} className="inline-flex items-center gap-1 sm:gap-1.5 border border-red-200 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold text-red-800 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50">
+                              <X size={13} /> Unapprove
                             </button>
                           )}
                           {user.status === "pending" && (
-                            <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "deny")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50">
-                              <X size={14} /> Deny
+                            <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "deny")} className="inline-flex items-center gap-1 sm:gap-1.5 border border-red-200 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold text-red-800 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50">
+                              <X size={13} /> Deny
                             </button>
                           )}
                           {user.status === "blocked" && (
-                            <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "unblock")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50">
-                              <X size={14} /> Unblock
+                            <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "unblock")} className="inline-flex items-center gap-1 sm:gap-1.5 border border-red-200 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold text-red-800 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50">
+                              <X size={13} /> Unblock
                             </button>
                           )}
                         </div>
@@ -672,25 +672,25 @@ export default function SiteAdminPage() {
                       {activityUserId === user.userId && activityLoading && <p className="mt-4 text-sm text-slate-500">Loading saved activity...</p>}
                       {activityUserId === user.userId && activity && <UserActivityPanel activity={activity} />}
                       {selectedId === user.userId && selectedAction && (
-                        <form onSubmit={(event) => { event.preventDefault(); void updateUser(user.userId, selectedAction); }} className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-[minmax(0,1fr)_10rem_auto_auto] sm:items-end">
+                        <form onSubmit={(event) => { event.preventDefault(); void updateUser(user.userId, selectedAction); }} className="mt-4 sm:mt-5 grid gap-2 sm:gap-3 border-t border-slate-100 pt-3 sm:pt-4">
                           {selectedAction === "block" && (
-                            <label className="text-xs font-semibold text-slate-600">
+                            <label className="text-[10px] sm:text-xs font-semibold text-slate-600">
                               Reason
                               <input required value={reason} onChange={(event) => setReason(event.target.value)} maxLength={1000} className="mt-1 block w-full border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-emerald-700 rounded-lg" />
                             </label>
                           )}
-                          <label className="text-xs font-semibold text-slate-600">
+                          <label className="text-[10px] sm:text-xs font-semibold text-slate-600">
                             {selectedAction === "approve" ? "Approval duration (hours)" : "Block duration (hours)"}
                             <input type="number" min="1" max="8760" required={selectedAction === "block" ? !permanent : !permanentApproval} disabled={selectedAction === "approve" ? permanentApproval : permanent} value={selectedAction === "approve" ? approvalDurationHours : durationHours} onChange={(event) => selectedAction === "approve" ? setApprovalDurationHours(event.target.value) : setDurationHours(event.target.value)} className="mt-1 block w-full border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-emerald-700 disabled:bg-slate-100 rounded-lg" />
                           </label>
-                          <label className="flex items-center gap-2 py-2 text-sm text-slate-700">
+                          <label className="flex items-center gap-1 sm:gap-2 py-1 sm:py-2 text-xs sm:text-sm text-slate-700">
                             <input type="checkbox" checked={selectedAction === "approve" ? permanentApproval : permanent} onChange={(event) => selectedAction === "approve" ? setPermanentApproval(event.target.checked) : setPermanent(event.target.checked)} /> Permanent
                           </label>
-                          <button type="submit" disabled={!!busyId} className={`${selectedAction === "approve" ? "bg-emerald-800 hover:bg-emerald-900" : "bg-red-800 hover:bg-red-900"} px-4 py-2 text-sm font-bold text-white disabled:opacity-50 rounded-lg transition-colors`}>
+                          <button type="submit" disabled={!!busyId} className={`${selectedAction === "approve" ? "bg-emerald-800 hover:bg-emerald-900" : "bg-red-800 hover:bg-red-900"} px-4 py-2 text-sm font-bold text-white disabled:opacity-50 rounded-lg transition-colors w-full sm:w-auto`}>
                             {selectedAction === "approve" ? "Confirm approval" : "Confirm block"}
                           </button>
                           {selectedAction === "approve" && (
-                            <div className="sm:col-span-4">
+                            <div className="sm:col-span-4 w-full">
                               <BatchPicker batches={batches} scope={batchScope} onScopeChange={setBatchScope} selected={selectedBatchIds} onSelectedChange={setSelectedBatchIds} search={batchSearch} onSearchChange={setBatchSearch} />
                             </div>
                           )}
@@ -755,12 +755,12 @@ function BatchPicker({
   return (
     <fieldset className="border border-slate-200 bg-slate-50 rounded-xl p-3 sm:p-4">
       <legend className="px-1 text-xs font-bold uppercase tracking-wide text-slate-600">Batch access</legend>
-      <div className="flex flex-wrap gap-4">
-        <label className="flex items-center gap-2 text-sm text-slate-700">
+      <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
+        <label className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-slate-700">
           <input type="radio" name="batch-scope" checked={scope === "all"} onChange={() => onScopeChange("all")} />
           All batches (default)
         </label>
-        <label className="flex items-center gap-2 text-sm text-slate-700">
+        <label className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-slate-700">
           <input type="radio" name="batch-scope" checked={scope === "specific"} onChange={() => onScopeChange("specific")} />
           Specific batches
         </label>
@@ -768,17 +768,17 @@ function BatchPicker({
       {scope === "specific" && (
         <div className="mt-3">
           <input value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder="Search batches" className="w-full border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700 rounded-lg" />
-          <p className="mt-2 text-xs text-slate-500">{selected.length} selected</p>
+          <p className="mt-2 text-[10px] sm:text-xs text-slate-500">{selected.length} selected</p>
           <div className="mt-2 max-h-56 overflow-y-auto border border-slate-200 bg-white rounded-lg">
             {visible.length === 0 ? (
-              <p className="p-3 text-sm text-slate-500">No batches found.</p>
+              <p className="p-3 text-[10px] sm:text-sm text-slate-500">No batches found.</p>
             ) : (
               visible.map((batch) => (
-                <label key={batch.rowId} className="flex cursor-pointer items-start gap-2 border-b border-slate-100 px-3 py-2 text-sm last:border-b-0 hover:bg-slate-50">
+                <label key={batch.rowId} className="flex cursor-pointer items-start gap-1.5 sm:gap-2 border-b border-slate-100 px-3 py-1.5 sm:py-2 text-xs sm:text-sm last:border-b-0 hover:bg-slate-50">
                   <input type="checkbox" checked={selected.includes(batch.rowId)} onChange={() => toggle(batch.rowId)} className="mt-0.5" />
                   <span className="min-w-0">
                     <span className="block truncate font-medium text-slate-800">{batch.name || batch.rowId}</span>
-                    <span className="block truncate text-xs text-slate-400">{batch.rowId}</span>
+                    <span className="block truncate text-[10px] sm:text-xs text-slate-400">{batch.rowId}</span>
                   </span>
                 </label>
               ))
@@ -786,7 +786,7 @@ function BatchPicker({
           </div>
         </div>
       )}
-      <p className="mt-2 text-xs text-slate-500">
+      <p className="mt-2 text-[10px] sm:text-xs text-slate-500">
         {scope === "all" ? "The user can access every batch." : selected.length === 0 ? "Select at least one batch, or choose All batches." : "The user can access only the selected batches."}
       </p>
     </fieldset>
