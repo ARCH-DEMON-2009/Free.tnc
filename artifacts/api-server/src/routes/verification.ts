@@ -9,6 +9,7 @@ import {
   getPendingStepUrl,
 } from "../lib/verification";
 import { logger } from "../lib/logger";
+import { resolvePublicBaseUrl } from "../lib/public-url";
 
 const router = Router();
 
@@ -133,8 +134,7 @@ router.get("/verification/step/:token", async (req: Request<{ token: string }>, 
   const token = req.params.token;
   try {
     const result = await completeStep(token);
-    const base = process.env.PUBLIC_BASE_URL ?? process.env.PUBLIC_APP_URL ?? process.env.RENDER_URL ?? "";
-    const frontendBase = base.replace(/\/+$/, "");
+    const frontendBase = resolvePublicBaseUrl();
 
     if (!result.ok) {
       const code = result.error ?? "INVALID_TOKEN";
@@ -153,8 +153,8 @@ router.get("/verification/step/:token", async (req: Request<{ token: string }>, 
       res.redirect(302, `${frontendBase}/verify?error=UNKNOWN`);
     }
   } catch {
-    const base = process.env.PUBLIC_BASE_URL ?? process.env.PUBLIC_APP_URL ?? process.env.RENDER_URL ?? "";
-    res.redirect(302, `${base.replace(/\/+$/, "")}/verify?error=INTERNAL`);
+    const base = resolvePublicBaseUrl();
+    res.redirect(302, `${base}/verify?error=INTERNAL`);
   }
 });
 

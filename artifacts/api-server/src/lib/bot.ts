@@ -10,10 +10,11 @@ import {
 } from "./user-store";
 import { getRandomSfwImage } from "./waifu";
 import { isAdmin } from "./admin";
+import { resolvePublicBaseUrl } from "./public-url";
 import { handleSiteAccessCommand } from "./site-access-bot";
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN ?? process.env.BOT_TOKEN;
-const APP_URL = process.env.PUBLIC_APP_URL ?? process.env.APP_URL ?? process.env.RENDER_URL ?? "https://tnc.zxkai.xyz";
+const APP_URL = resolvePublicBaseUrl();
 
 export let bot: Telegraf | null = null;
 

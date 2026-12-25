@@ -52,11 +52,6 @@ services:
         sync: false
       - key: ADMIN_CHAT_ID
         sync: false
-      - key: RENDER_URL
-        # Injected at runtime: your app's public URL (https://tnc-nursing-app.onrender.com)
-        # Used by the Telegram bot to auto-register its webhook on startup.
-        # Set this to your Render service URL after first deploy.
-        sync: false
       - key: PUBLIC_APP_URL
         value: https://tnc.zxkai.xyz
       - key: PUBLIC_BASE_URL

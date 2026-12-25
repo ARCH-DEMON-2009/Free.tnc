@@ -58,7 +58,7 @@ Use the production API/site origin already configured by the current native
 app:
 
 ```text
-https://courses.tncnursing.site
+https://tnc.zxkai.xyz
 ```
 
 This is the `API_BASE` value in `mobile/App.tsx`. The project API guide says
@@ -66,8 +66,8 @@ production API paths use the deployed site origin followed by `/api`. Thus the
 native app's real API URLs are:
 
 ```http
-GET https://courses.tncnursing.site/api/healthz
-GET https://courses.tncnursing.site/api/courses
+GET https://tnc.zxkai.xyz/api/healthz
+GET https://tnc.zxkai.xyz/api/courses
 ```
 
 Do not replace this with a Render deployment URL. Do not use the CRM host as
@@ -76,7 +76,7 @@ data source, not a mobile API. Keep the configured production origin in one
 place so it can be changed without editing every screen:
 
 ```ts
-export const API_BASE = "https://courses.tncnursing.site";
+export const API_BASE = "https://tnc.zxkai.xyz";
 ```
 
 All API route strings passed to the current mobile `request()` helper include
@@ -84,7 +84,7 @@ All API route strings passed to the current mobile `request()` helper include
 
 ```text
 request<Course[]>('/api/courses')
-→ GET https://courses.tncnursing.site/api/courses
+→ GET https://tnc.zxkai.xyz/api/courses
 ```
 
 Use the same method in new mobile screens instead of duplicating base URL
@@ -127,7 +127,7 @@ native video/PDF or file viewer.
 ## 4. Public API endpoints used by the learner app
 
 All paths in this table are prefixed by `/api`; append them to
-`https://courses.tncnursing.site`.
+`https://tnc.zxkai.xyz`.
 
 | Method and path | Response / purpose |
 |---|---|
@@ -498,7 +498,7 @@ Before release, verify:
 ## 13. Suggested agent task prompt
 
 > Work in the existing `mobile/` Expo app. Use the real production API origin
-> `https://courses.tncnursing.site` and append the API routes described in
+> `https://tnc.zxkai.xyz` and append the API routes described in
 > `docs/mobile-app-agent-handoff.md`. Follow the currently implemented Express
 > API and `mobile/App.tsx`; do not substitute a Render URL, call the CRM from
 > the phone, or implement the old proposed `/edge/...` routes from stale docs.

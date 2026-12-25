@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { getSupabaseAdmin } from "./supabase-server";
 import { shortenUrl } from "./vplink";
+import { resolvePublicBaseUrl } from "./public-url";
 import { logger } from "./logger";
 
 /**
@@ -58,9 +59,7 @@ function generateToken(): string {
 }
 
 function publicBaseUrl(): string {
-  const configured = process.env.PUBLIC_BASE_URL ?? process.env.PUBLIC_APP_URL ?? process.env.RENDER_URL ?? process.env.APP_URL;
-  if (configured) return configured.replace(/\/+$/, "");
-  return "";
+  return resolvePublicBaseUrl();
 }
 
 export async function listActiveTiers(): Promise<VerificationTier[]> {

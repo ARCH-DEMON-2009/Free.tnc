@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { initBot, setupWebhook } from "./lib/bot";
+import { resolvePublicBaseUrl } from "./lib/public-url";
 
 const rawPort = process.env["PORT"];
 
@@ -27,14 +28,7 @@ app.listen(port, (err) => {
   // Initialize Telegram bot
   const botInstance = initBot();
   if (botInstance) {
-    const webhookBaseUrl =
-      process.env.BOT_WEBHOOK_URL ??
-      process.env.RENDER_EXTERNAL_URL ??
-      (process.env.RENDER_EXTERNAL_HOSTNAME ? `https://${process.env.RENDER_EXTERNAL_HOSTNAME}` : undefined) ??
-      process.env.RENDER_URL ??
-      (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : undefined) ??
-      process.env.PUBLIC_APP_URL ??
-      "https://tnc.zxkai.xyz";
+    const webhookBaseUrl = process.env.BOT_WEBHOOK_URL ?? resolvePublicBaseUrl();
     void setupWebhook(`${webhookBaseUrl.replace(/\/$/, "")}/api/bot/webhook`);
   }
 });

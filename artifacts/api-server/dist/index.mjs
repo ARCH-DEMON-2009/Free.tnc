@@ -50337,6 +50337,46 @@ var init_vplink = __esm({
   }
 });
 
+// src/lib/public-url.ts
+function isBlockedHost(value) {
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+    if (BLOCKED_EXACT_HOSTS.has(host)) return true;
+    return BLOCKED_HOST_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
+  } catch {
+    return true;
+  }
+}
+function normalizeCandidate(value) {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  if (isBlockedHost(withScheme)) return null;
+  return withScheme.replace(/\/+$/, "");
+}
+function resolvePublicBaseUrl() {
+  const candidates = [
+    process.env.PUBLIC_BASE_URL,
+    process.env.PUBLIC_APP_URL,
+    process.env.APP_URL
+  ];
+  for (const candidate of candidates) {
+    const normalized = normalizeCandidate(candidate);
+    if (normalized) return normalized;
+  }
+  return CANONICAL_PUBLIC_URL;
+}
+var CANONICAL_PUBLIC_URL, BLOCKED_HOST_SUFFIXES, BLOCKED_EXACT_HOSTS;
+var init_public_url = __esm({
+  "src/lib/public-url.ts"() {
+    "use strict";
+    CANONICAL_PUBLIC_URL = "https://tnc.zxkai.xyz";
+    BLOCKED_HOST_SUFFIXES = ["onrender.com"];
+    BLOCKED_EXACT_HOSTS = /* @__PURE__ */ new Set(["courses.tncnursing.site"]);
+  }
+});
+
 // src/lib/verification.ts
 var verification_exports = {};
 __export(verification_exports, {
@@ -50357,9 +50397,7 @@ function generateToken() {
   return randomBytes2(STEP_TOKEN_BYTES).toString("base64url");
 }
 function publicBaseUrl() {
-  const configured = process.env.PUBLIC_BASE_URL ?? process.env.PUBLIC_APP_URL ?? process.env.RENDER_URL ?? process.env.APP_URL;
-  if (configured) return configured.replace(/\/+$/, "");
-  return "";
+  return resolvePublicBaseUrl();
 }
 async function listActiveTiers() {
   const { data, error } = await getSupabaseAdmin().from("verification_tiers").select("*").eq("is_active", true).order("duration_hours", { ascending: true });
@@ -50504,6 +50542,7 @@ var init_verification = __esm({
     "use strict";
     init_supabase_server();
     init_vplink();
+    init_public_url();
     init_logger();
     SESSION_TTL_HOURS = 1;
     STEP_TOKEN_BYTES = 32;
@@ -67237,6 +67276,9 @@ function isAdmin(telegramUserId) {
   return configuredIds.includes(String(telegramUserId));
 }
 
+// src/lib/bot.ts
+init_public_url();
+
 // src/lib/site-access-bot.ts
 init_supabase_server();
 function parseDuration(value, defaultHours) {
@@ -67379,7 +67421,7 @@ ${lines.join("\n")}`);
 
 // src/lib/bot.ts
 var BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN ?? process.env.BOT_TOKEN;
-var APP_URL = process.env.PUBLIC_APP_URL ?? process.env.APP_URL ?? process.env.RENDER_URL ?? "https://tnc.zxkai.xyz";
+var APP_URL = resolvePublicBaseUrl();
 var bot = null;
 function escapeMarkdownV2(text) {
   return text.replace(/[_*[\]()~`>#+\-=|{}.!]/g, "\\$&");
@@ -68326,6 +68368,7 @@ var mobile_default = router5;
 var import_express6 = __toESM(require_express2(), 1);
 init_verification();
 init_logger();
+init_public_url();
 var router6 = (0, import_express6.Router)();
 router6.get("/verification/tiers", async (_req, res) => {
   try {
@@ -68428,8 +68471,7 @@ router6.get("/verification/step/:token", async (req, res) => {
   const token = req.params.token;
   try {
     const result = await completeStep(token);
-    const base = process.env.PUBLIC_BASE_URL ?? process.env.PUBLIC_APP_URL ?? process.env.RENDER_URL ?? "";
-    const frontendBase = base.replace(/\/+$/, "");
+    const frontendBase = resolvePublicBaseUrl();
     if (!result.ok) {
       const code = result.error ?? "INVALID_TOKEN";
       res.redirect(302, `${frontendBase}/verify?error=${encodeURIComponent(code)}`);
@@ -68445,8 +68487,8 @@ router6.get("/verification/step/:token", async (req, res) => {
       res.redirect(302, `${frontendBase}/verify?error=UNKNOWN`);
     }
   } catch {
-    const base = process.env.PUBLIC_BASE_URL ?? process.env.PUBLIC_APP_URL ?? process.env.RENDER_URL ?? "";
-    res.redirect(302, `${base.replace(/\/+$/, "")}/verify?error=INTERNAL`);
+    const base = resolvePublicBaseUrl();
+    res.redirect(302, `${base}/verify?error=INTERNAL`);
   }
 });
 router6.post("/verification/finalize", async (req, res) => {
@@ -68909,6 +68951,7 @@ var app_default = app;
 
 // src/index.ts
 init_logger();
+init_public_url();
 var rawPort = process.env["PORT"];
 if (!rawPort) {
   throw new Error(
@@ -68927,7 +68970,7 @@ app_default.listen(port, (err) => {
   logger.info({ port }, "Server listening");
   const botInstance = initBot();
   if (botInstance) {
-    const webhookBaseUrl = process.env.BOT_WEBHOOK_URL ?? process.env.RENDER_EXTERNAL_URL ?? (process.env.RENDER_EXTERNAL_HOSTNAME ? `https://${process.env.RENDER_EXTERNAL_HOSTNAME}` : void 0) ?? process.env.RENDER_URL ?? (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : void 0) ?? process.env.PUBLIC_APP_URL ?? "https://tnc.zxkai.xyz";
+    const webhookBaseUrl = process.env.BOT_WEBHOOK_URL ?? resolvePublicBaseUrl();
     void setupWebhook(`${webhookBaseUrl.replace(/\/$/, "")}/api/bot/webhook`);
   }
 });

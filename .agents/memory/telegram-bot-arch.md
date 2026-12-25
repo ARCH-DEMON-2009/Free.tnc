@@ -13,7 +13,7 @@ description: How the Telegram bot mini app is structured in this project
 - `GET /api/bot/check-ban/:telegramId` — public ban check
 - `GET/POST /api/bot/users` — admin user management (requires x-admin-token header)
 
-**Webhook setup:** Bot auto-sets webhook on server start if `RENDER_URL` env var is set. After Render deploy, set `RENDER_URL=https://your-app.onrender.com` in Render env vars.
+**Webhook setup:** Bot auto-sets its webhook on server start using `BOT_WEBHOOK_URL` when set, otherwise the canonical public URL `https://tnc.zxkai.xyz`. `RENDER_URL` / `onrender.com` hosts are intentionally ignored for user-facing links.
 
 **Frontend integration:** `artifacts/tnc-web/src/lib/telegram.ts` — reads Telegram.WebApp.initDataUnsafe.user. App.tsx calls /api/bot/register on mount if in Telegram context, shows BannedScreen if banned.
 
