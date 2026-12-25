@@ -47,6 +47,11 @@ export default function SiteLoginPage() {
           <span>How to add site to home screen &amp; sign in</span>
           <ExternalLink size={16} className="shrink-0" />
         </a>
+        <p className="mt-2 text-xs leading-5 text-slate-500">
+          Link not opening?{" "}
+          <a href="https://t.me/+P4WnXFrrtn85MzU9" target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-800 underline hover:text-emerald-900">Join this channel</a>{" "}
+          to watch the video.
+        </p>
         <button type="button" onClick={() => setLocation(location === "/login" ? "/" : "/courses")} className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-950"><ArrowLeft size={15} /> Back to site</button>
       </section>
     </main>

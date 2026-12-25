@@ -315,6 +315,11 @@ export default function VerifyPage() {
           <span>How to verify on site (for free users)</span>
           <ExternalLink size={16} className="shrink-0" />
         </a>
+        <p className="mx-auto mt-2 max-w-md text-center text-xs leading-5 text-slate-500">
+          Link not opening?{" "}
+          <a href="https://t.me/+P4WnXFrrtn85MzU9" target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-800 underline hover:text-emerald-900">Join this channel</a>{" "}
+          to watch the video.
+        </p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {tiers.map((tier) => (
