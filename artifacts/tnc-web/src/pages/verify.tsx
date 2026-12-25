@@ -306,6 +306,16 @@ export default function VerifyPage() {
           <p className="mx-auto mt-6 max-w-md border border-red-200 bg-red-50 p-3 text-center text-sm text-red-800" role="alert">{error}</p>
         )}
 
+        <a
+          href="https://t.me/c/5720088866/28"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mx-auto mt-6 flex max-w-md items-center justify-between gap-3 border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 transition-colors hover:bg-emerald-100"
+        >
+          <span>How to verify on site (for free users)</span>
+          <ExternalLink size={16} className="shrink-0" />
+        </a>
+
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {tiers.map((tier) => (
             <article key={tier.id} className={`flex flex-col border bg-white p-6 shadow-sm ${tier.isDefault ? "border-emerald-600 ring-1 ring-emerald-600" : "border-slate-200"}`}>

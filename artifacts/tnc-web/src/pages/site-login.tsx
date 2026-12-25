@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ExternalLink, ShieldCheck } from "lucide-react";
 import { signInWithGoogle } from "@/lib/supabase";
 import GoogleMark from "@/components/GoogleMark";
 
@@ -38,6 +38,15 @@ export default function SiteLoginPage() {
           {busy ? "Connecting to Google..." : "Continue with Google"}
         </button>
         {error && <p className="mt-3 text-sm text-red-700" role="alert">{error}</p>}
+        <a
+          href="https://t.me/c/5720088866/32"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+        >
+          <span>How to add site to home screen &amp; sign in</span>
+          <ExternalLink size={16} className="shrink-0" />
+        </a>
         <button type="button" onClick={() => setLocation(location === "/login" ? "/" : "/courses")} className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-950"><ArrowLeft size={15} /> Back to site</button>
       </section>
     </main>
