@@ -450,271 +450,270 @@ export default function SiteAdminPage() {
                 </TabsTrigger>
               ))}
             </TabsList>
+
+            <TabsContent value="users" forceMount className="mt-8 space-y-6">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-300 pb-4 mb-6">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">Access management</p>
+                  <h2 className="mt-1 text-2xl font-black">Google account requests</h2>
+                </div>
+                <nav className="flex flex-wrap gap-1 overflow-x-auto scrollbar-hide pb-1" aria-label="Filter users by access status">
+                  {FILTERS.map((status) => (
+                    <button
+                      key={status}
+                      onClick={() => setFilter(status)}
+                      className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold capitalize transition-all ${filter === status ? "border-emerald-800 text-emerald-900" : "border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50"}`}
+                    >
+                      {status}
+                    </button>
+                  ))}
+                </nav>
+              </div>
+
+              <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Membership totals">
+                {([
+                  ["Free members", membershipStats?.free],
+                  ["Premium members", membershipStats?.premium],
+                  ["Active verifications", membershipStats?.activeVerifications],
+                  ["Banned", membershipStats?.banned],
+                ] as Array<[string, number | undefined]>).map(([label, value]) => (
+                  <div key={label} className="border border-slate-200 bg-white p-3 sm:p-4 rounded-xl">
+                    <span className="block text-xl font-black text-slate-900">{value ?? "—"}</span>
+                    <span className="block truncate text-xs text-slate-500">{label}</span>
+                  </div>
+                ))}
+              </section>
+
+              <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="User access totals">
+                {([
+                  ["Total users", stats?.total, Users, "text-slate-800", "bg-slate-100"],
+                  ["Pending", stats?.pending, Clock3, "text-amber-800", "bg-amber-50"],
+                  ["Approved", stats?.approved, Check, "text-emerald-800", "bg-emerald-50"],
+                  ["Denied", stats?.denied, X, "text-red-800", "bg-red-50"],
+                  ["Blocked", stats?.blocked, ShieldOff, "text-slate-700", "bg-slate-200"],
+                ] as const).map(([label, value, Icon, color, background]) => (
+                  <div key={label} className="flex items-center gap-3 border border-slate-200 bg-white p-3 sm:p-4 rounded-xl">
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center ${background} ${color} rounded-lg`}>
+                      <Icon size={17} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xl font-black text-slate-900">{value ?? "—"}</span>
+                      <span className="block truncate text-xs text-slate-500">{label}</span>
+                    </span>
+                  </div>
+                ))}
+              </section>
+
+              {canManageSiteAdmins && (
+                <section className="mt-6 border border-blue-200 bg-white rounded-xl p-4 sm:p-5 shadow-sm" aria-label="Admin role management">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-800">Superadmin controls</p>
+                      <h3 className="mt-1 text-lg font-black">Admin roles</h3>
+                      <p className="mt-1 text-xs text-slate-500">Only the superadmin can grant or remove admin privileges.</p>
+                    </div>
+                    <form onSubmit={(event) => { event.preventDefault(); void setUserAdmin(adminEmail.trim(), true); }} className="flex w-full max-w-lg gap-2">
+                      <input
+                        type="email"
+                        required
+                        value={adminEmail}
+                        onChange={(event) => setAdminEmail(event.target.value)}
+                        placeholder="Google account email"
+                        aria-label="Email to make admin"
+                        className="min-w-0 flex-1 border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-700 rounded-lg"
+                      />
+                      <button type="submit" disabled={adminRoleLoading} className="shrink-0 bg-blue-800 px-4 py-2 text-sm font-bold text-white hover:bg-blue-900 disabled:opacity-50 rounded-lg transition-colors">
+                        Make admin
+                      </button>
+                    </form>
+                  </div>
+                  {siteAdmins.length > 0 ? (
+                    <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
+                      {siteAdmins.map((admin) => (
+                        <li key={admin.userId} className="flex items-center gap-3 py-3">
+                          {admin.avatarUrl ? (
+                            <img src={admin.avatarUrl} alt="" referrerPolicy="no-referrer" className="h-9 w-9 rounded-full object-cover" />
+                          ) : (
+                            <div aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-800">
+                              {(admin.displayName || admin.email).slice(0, 1).toUpperCase()}
+                            </div>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold">{admin.displayName || admin.email}</p>
+                            <p className="truncate text-xs text-slate-500">{admin.email}</p>
+                          </div>
+                          <span className="hidden text-xs text-slate-400 sm:block">Admin since {new Date(admin.grantedAt).toLocaleDateString()}</span>
+                          <button type="button" disabled={adminRoleLoading} onClick={() => void setUserAdmin(admin.email, false)} className="border border-red-200 px-3 py-1.5 text-xs font-bold text-red-800 hover:bg-red-50 disabled:opacity-50 rounded-lg transition-colors">
+                            Remove admin
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-500">No regular admins assigned yet.</p>
+                  )}
+                </section>
+              )}
+
+              <label className="relative mt-5 block max-w-xl">
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search by Google name or email"
+                  aria-label="Search users by name or email"
+                  className="w-full border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 rounded-lg"
+                />
+              </label>
+
+              {error && (
+                <p className="mt-4 border border-red-200 bg-red-50 p-3 text-sm text-red-800 rounded-lg" role="alert">{error}</p>
+              )}
+              {notice && (
+                <p className="mt-4 border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 rounded-lg" role="status">{notice}</p>
+              )}
+
+              {loading ? (
+                <p className="py-12 text-center text-sm text-slate-500">Loading access requests...</p>
+              ) : visibleUsers.length === 0 ? (
+                <p className="py-12 text-center text-sm text-slate-500">No users match this search.</p>
+              ) : (
+                <div className="mt-5 divide-y divide-slate-200 border border-slate-200 bg-white rounded-xl overflow-hidden">
+                  {visibleUsers.map((user) => (
+                    <article key={user.userId} className="px-4 py-5 sm:px-6 border-b last:border-0">
+                      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-4">
+                        {user.avatarUrl ? (
+                          <button type="button" onClick={() => setZoomedProfile({ url: user.avatarUrl!, name: user.displayName || user.email })} aria-label={`Zoom ${user.displayName || user.email}'s profile picture`} className="h-12 w-12 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2">
+                            <img src={user.avatarUrl} alt={`${user.displayName || user.email} profile`} referrerPolicy="no-referrer" className="h-full w-full rounded-full object-cover" loading="lazy" />
+                          </button>
+                        ) : (
+                          <div aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-900">
+                            {(user.displayName || user.email).slice(0, 1).toUpperCase()}
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="break-all font-bold">{user.displayName || user.email}</h3>
+                            <span className="break-all text-sm text-slate-600">{user.displayName ? user.email : ""}</span>
+                            <span className={`px-2 py-1 text-xs font-bold uppercase ${user.status === "approved" ? "bg-emerald-100 text-emerald-800" : user.status === "denied" || user.status === "blocked" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}`}>
+                              {user.status}
+                            </span>
+                            {user.membershipType === "premium" && (
+                              <span className="inline-flex items-center gap-1 bg-amber-100 px-2 py-1 text-xs font-bold uppercase text-amber-800 rounded">
+                                <Crown size={11} /> Premium
+                              </span>
+                            )}
+                            {user.banned && (
+                              <span className="bg-red-100 px-2 py-1 text-xs font-bold uppercase text-red-800 rounded">
+                                Banned
+                              </span>
+                            )}
+                            {user.adminRole && (
+                              <span className="bg-blue-100 px-2 py-1 text-xs font-bold uppercase text-blue-800 rounded">
+                                {user.adminRole.replace("_", " ")}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 text-xs text-slate-500">Requested {new Date(user.requestedAt).toLocaleString()}</p>
+                          {user.status === "approved" && (
+                            <p className="mt-2 text-xs text-emerald-800">{user.approvedUntil ? `Approved until ${new Date(user.approvedUntil).toLocaleString()}` : "Permanent approval"}</p>
+                          )}
+                          {user.status === "approved" && (
+                            <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-600">
+                              <span className="font-semibold">Batches:</span>
+                              {user.allBatches ? (
+                                <span className="bg-slate-100 px-2 py-0.5 font-semibold text-slate-700 rounded">All batches</span>
+                              ) : (
+                                (user.batches ?? []).map((batch) => (
+                                  <span key={batch.courseId} className="bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800 rounded">
+                                    {batch.courseName || batch.courseId}
+                                  </span>
+                                ))
+                              )}
+                            </p>
+                          )}
+                          {user.denialReason && <p className="mt-2 text-sm text-red-800">Denied: {user.denialReason}</p>}
+                          {user.blockedReason && (
+                            <p className="mt-2 text-sm text-red-800">
+                              Block reason: {user.blockedReason}{user.blockedUntil ? ` · Until ${new Date(user.blockedUntil).toLocaleString()}` : " · Permanent"}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <button disabled={!!busyId} onClick={() => setDetailsUserId(detailsUserId === user.userId ? null : user.userId)} className="border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-lg transition-colors">
+                            {detailsUserId === user.userId ? "Hide details" : "Details"}
+                          </button>
+                          {access.adminRole === "super_admin" && (
+                            <button disabled={!!busyId} onClick={() => void toggleActivity(user.userId)} className="inline-flex items-center gap-1.5 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 rounded-lg transition-colors">
+                              <BookOpen size={14} /> Activity
+                            </button>
+                          )}
+                          <button disabled={!!busyId} onClick={() => { const opening = !(selectedId === user.userId && selectedAction === "approve"); setSelectedId(opening ? user.userId : null); setSelectedAction(opening ? "approve" : null); setReason(""); const existing = user.batches ?? []; setSelectedBatchIds(existing.map((batch) => batch.courseId)); setBatchScope(existing.length ? "specific" : "all"); setBatchSearch(""); }} className="inline-flex items-center gap-1.5 bg-emerald-800 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-900 disabled:opacity-50 rounded-lg transition-colors">
+                            <Check size={14} /> {user.status === "approved" ? "Set approval period" : "Approve"}
+                          </button>
+                          {user.status === "approved" && (
+                            <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "unapprove")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50">
+                              <X size={14} /> Unapprove
+                            </button>
+                          )}
+                          {user.status === "pending" && (
+                            <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "deny")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50">
+                              <X size={14} /> Deny
+                            </button>
+                          )}
+                          {user.status === "blocked" && (
+                            <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "unblock")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50">
+                              <X size={14} /> Unblock
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      {detailsUserId === user.userId && <UserDetailsPanel user={user} />}
+                      {activityUserId === user.userId && activityLoading && <p className="mt-4 text-sm text-slate-500">Loading saved activity...</p>}
+                      {activityUserId === user.userId && activity && <UserActivityPanel activity={activity} />}
+                      {selectedId === user.userId && selectedAction && (
+                        <form onSubmit={(event) => { event.preventDefault(); void updateUser(user.userId, selectedAction); }} className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-[minmax(0,1fr)_10rem_auto_auto] sm:items-end">
+                          {selectedAction === "block" && (
+                            <label className="text-xs font-semibold text-slate-600">
+                              Reason
+                              <input required value={reason} onChange={(event) => setReason(event.target.value)} maxLength={1000} className="mt-1 block w-full border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-emerald-700 rounded-lg" />
+                            </label>
+                          )}
+                          <label className="text-xs font-semibold text-slate-600">
+                            {selectedAction === "approve" ? "Approval duration (hours)" : "Block duration (hours)"}
+                            <input type="number" min="1" max="8760" required={selectedAction === "block" ? !permanent : !permanentApproval} disabled={selectedAction === "approve" ? permanentApproval : permanent} value={selectedAction === "approve" ? approvalDurationHours : durationHours} onChange={(event) => selectedAction === "approve" ? setApprovalDurationHours(event.target.value) : setDurationHours(event.target.value)} className="mt-1 block w-full border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-emerald-700 disabled:bg-slate-100 rounded-lg" />
+                          </label>
+                          <label className="flex items-center gap-2 py-2 text-sm text-slate-700">
+                            <input type="checkbox" checked={selectedAction === "approve" ? permanentApproval : permanent} onChange={(event) => selectedAction === "approve" ? setPermanentApproval(event.target.checked) : setPermanent(event.target.checked)} /> Permanent
+                          </label>
+                          <button type="submit" disabled={!!busyId} className={`${selectedAction === "approve" ? "bg-emerald-800 hover:bg-emerald-900" : "bg-red-800 hover:bg-red-900"} px-4 py-2 text-sm font-bold text-white disabled:opacity-50 rounded-lg transition-colors`}>
+                            {selectedAction === "approve" ? "Confirm approval" : "Confirm block"}
+                          </button>
+                          {selectedAction === "approve" && (
+                            <div className="sm:col-span-4">
+                              <BatchPicker batches={batches} scope={batchScope} onScopeChange={setBatchScope} selected={selectedBatchIds} onSelectedChange={setSelectedBatchIds} search={batchSearch} onSearchChange={setBatchSearch} />
+                            </div>
+                          )}
+                        </form>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="tiers" forceMount className="mt-8">
+              <TierManager />
+            </TabsContent>
+            <TabsContent value="analytics" forceMount className="mt-8">
+              <VerificationAnalytics />
+            </TabsContent>
+            <TabsContent value="audit" forceMount className="mt-8">
+              <AuditLogs />
+            </TabsContent>
           </Tabs>
         </div>
       </nav>
-
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
-        <TabsContent value="users" forceMount className="space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-300 pb-4 mb-6">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">Access management</p>
-              <h2 className="mt-1 text-2xl font-black">Google account requests</h2>
-            </div>
-            <nav className="flex flex-wrap gap-1 overflow-x-auto scrollbar-hide pb-1" aria-label="Filter users by access status">
-              {FILTERS.map((status) => (
-                <button
-                  key={status}
-                  onClick={() => setFilter(status)}
-                  className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold capitalize transition-all ${filter === status ? "border-emerald-800 text-emerald-900" : "border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50"}`}
-                >
-                  {status}
-                </button>
-              ))}
-            </nav>
-          </div>
-
-          <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Membership totals">
-            {([
-              ["Free members", membershipStats?.free],
-              ["Premium members", membershipStats?.premium],
-              ["Active verifications", membershipStats?.activeVerifications],
-              ["Banned", membershipStats?.banned],
-            ] as Array<[string, number | undefined]>).map(([label, value]) => (
-              <div key={label} className="border border-slate-200 bg-white p-3 sm:p-4 rounded-xl">
-                <span className="block text-xl font-black text-slate-900">{value ?? "—"}</span>
-                <span className="block truncate text-xs text-slate-500">{label}</span>
-              </div>
-            ))}
-          </section>
-
-          <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="User access totals">
-            {([
-              ["Total users", stats?.total, Users, "text-slate-800", "bg-slate-100"],
-              ["Pending", stats?.pending, Clock3, "text-amber-800", "bg-amber-50"],
-              ["Approved", stats?.approved, Check, "text-emerald-800", "bg-emerald-50"],
-              ["Denied", stats?.denied, X, "text-red-800", "bg-red-50"],
-              ["Blocked", stats?.blocked, ShieldOff, "text-slate-700", "bg-slate-200"],
-            ] as const).map(([label, value, Icon, color, background]) => (
-              <div key={label} className="flex items-center gap-3 border border-slate-200 bg-white p-3 sm:p-4 rounded-xl">
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center ${background} ${color} rounded-lg`}>
-                  <Icon size={17} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xl font-black text-slate-900">{value ?? "—"}</span>
-                  <span className="block truncate text-xs text-slate-500">{label}</span>
-                </span>
-              </div>
-            ))}
-          </section>
-
-          {canManageSiteAdmins && (
-            <section className="mt-6 border border-blue-200 bg-white rounded-xl p-4 sm:p-5 shadow-sm" aria-label="Admin role management">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-800">Superadmin controls</p>
-                  <h3 className="mt-1 text-lg font-black">Admin roles</h3>
-                  <p className="mt-1 text-xs text-slate-500">Only the superadmin can grant or remove admin privileges.</p>
-                </div>
-                <form onSubmit={(event) => { event.preventDefault(); void setUserAdmin(adminEmail.trim(), true); }} className="flex w-full max-w-lg gap-2">
-                  <input
-                    type="email"
-                    required
-                    value={adminEmail}
-                    onChange={(event) => setAdminEmail(event.target.value)}
-                    placeholder="Google account email"
-                    aria-label="Email to make admin"
-                    className="min-w-0 flex-1 border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-700 rounded-lg"
-                  />
-                  <button type="submit" disabled={adminRoleLoading} className="shrink-0 bg-blue-800 px-4 py-2 text-sm font-bold text-white hover:bg-blue-900 disabled:opacity-50 rounded-lg transition-colors">
-                    Make admin
-                  </button>
-                </form>
-              </div>
-              {siteAdmins.length > 0 ? (
-                <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
-                  {siteAdmins.map((admin) => (
-                    <li key={admin.userId} className="flex items-center gap-3 py-3">
-                      {admin.avatarUrl ? (
-                        <img src={admin.avatarUrl} alt="" referrerPolicy="no-referrer" className="h-9 w-9 rounded-full object-cover" />
-                      ) : (
-                        <div aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-800">
-                          {(admin.displayName || admin.email).slice(0, 1).toUpperCase()}
-                        </div>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold">{admin.displayName || admin.email}</p>
-                        <p className="truncate text-xs text-slate-500">{admin.email}</p>
-                      </div>
-                      <span className="hidden text-xs text-slate-400 sm:block">Admin since {new Date(admin.grantedAt).toLocaleDateString()}</span>
-                      <button type="button" disabled={adminRoleLoading} onClick={() => void setUserAdmin(admin.email, false)} className="border border-red-200 px-3 py-1.5 text-xs font-bold text-red-800 hover:bg-red-50 disabled:opacity-50 rounded-lg transition-colors">
-                        Remove admin
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-500">No regular admins assigned yet.</p>
-              )}
-            </section>
-          )}
-
-          <label className="relative mt-5 block max-w-xl">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by Google name or email"
-              aria-label="Search users by name or email"
-              className="w-full border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 rounded-lg"
-            />
-          </label>
-
-          {error && (
-            <p className="mt-4 border border-red-200 bg-red-50 p-3 text-sm text-red-800 rounded-lg" role="alert">{error}</p>
-          )}
-          {notice && (
-            <p className="mt-4 border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 rounded-lg" role="status">{notice}</p>
-          )}
-
-          {loading ? (
-            <p className="py-12 text-center text-sm text-slate-500">Loading access requests...</p>
-          ) : visibleUsers.length === 0 ? (
-            <p className="py-12 text-center text-sm text-slate-500">No users match this search.</p>
-          ) : (
-            <div className="mt-5 divide-y divide-slate-200 border border-slate-200 bg-white rounded-xl overflow-hidden">
-              {visibleUsers.map((user) => (
-                <article key={user.userId} className="px-4 py-5 sm:px-6 border-b last:border-0">
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-4">
-                    {user.avatarUrl ? (
-                      <button type="button" onClick={() => setZoomedProfile({ url: user.avatarUrl!, name: user.displayName || user.email })} aria-label={`Zoom ${user.displayName || user.email}'s profile picture`} className="h-12 w-12 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2">
-                        <img src={user.avatarUrl} alt={`${user.displayName || user.email} profile`} referrerPolicy="no-referrer" className="h-full w-full rounded-full object-cover" loading="lazy" />
-                      </button>
-                    ) : (
-                      <div aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-900">
-                        {(user.displayName || user.email).slice(0, 1).toUpperCase()}
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="break-all font-bold">{user.displayName || user.email}</h3>
-                        <span className="break-all text-sm text-slate-600">{user.displayName ? user.email : ""}</span>
-                        <span className={`px-2 py-1 text-xs font-bold uppercase ${user.status === "approved" ? "bg-emerald-100 text-emerald-800" : user.status === "denied" || user.status === "blocked" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}`}>
-                          {user.status}
-                        </span>
-                        {user.membershipType === "premium" && (
-                          <span className="inline-flex items-center gap-1 bg-amber-100 px-2 py-1 text-xs font-bold uppercase text-amber-800 rounded">
-                            <Crown size={11} /> Premium
-                          </span>
-                        )}
-                        {user.banned && (
-                          <span className="bg-red-100 px-2 py-1 text-xs font-bold uppercase text-red-800 rounded">
-                            Banned
-                          </span>
-                        )}
-                        {user.adminRole && (
-                          <span className="bg-blue-100 px-2 py-1 text-xs font-bold uppercase text-blue-800 rounded">
-                            {user.adminRole.replace("_", " ")}
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-xs text-slate-500">Requested {new Date(user.requestedAt).toLocaleString()}</p>
-                      {user.status === "approved" && (
-                        <p className="mt-2 text-xs text-emerald-800">{user.approvedUntil ? `Approved until ${new Date(user.approvedUntil).toLocaleString()}` : "Permanent approval"}</p>
-                      )}
-                      {user.status === "approved" && (
-                        <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-600">
-                          <span className="font-semibold">Batches:</span>
-                          {user.allBatches ? (
-                            <span className="bg-slate-100 px-2 py-0.5 font-semibold text-slate-700 rounded">All batches</span>
-                          ) : (
-                            (user.batches ?? []).map((batch) => (
-                              <span key={batch.courseId} className="bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800 rounded">
-                                {batch.courseName || batch.courseId}
-                              </span>
-                            ))
-                          )}
-                        </p>
-                      )}
-                      {user.denialReason && <p className="mt-2 text-sm text-red-800">Denied: {user.denialReason}</p>}
-                      {user.blockedReason && (
-                        <p className="mt-2 text-sm text-red-800">
-                          Block reason: {user.blockedReason}{user.blockedUntil ? ` · Until ${new Date(user.blockedUntil).toLocaleString()}` : " · Permanent"}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <button disabled={!!busyId} onClick={() => setDetailsUserId(detailsUserId === user.userId ? null : user.userId)} className="border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-lg transition-colors">
-                        {detailsUserId === user.userId ? "Hide details" : "Details"}
-                      </button>
-                      {access.adminRole === "super_admin" && (
-                        <button disabled={!!busyId} onClick={() => void toggleActivity(user.userId)} className="inline-flex items-center gap-1.5 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 rounded-lg transition-colors">
-                          <BookOpen size={14} /> Activity
-                        </button>
-                      )}
-                      <button disabled={!!busyId} onClick={() => { const opening = !(selectedId === user.userId && selectedAction === "approve"); setSelectedId(opening ? user.userId : null); setSelectedAction(opening ? "approve" : null); setReason(""); const existing = user.batches ?? []; setSelectedBatchIds(existing.map((batch) => batch.courseId)); setBatchScope(existing.length ? "specific" : "all"); setBatchSearch(""); }} className="inline-flex items-center gap-1.5 bg-emerald-800 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-900 disabled:opacity-50 rounded-lg transition-colors">
-                        <Check size={14} /> {user.status === "approved" ? "Set approval period" : "Approve"}
-                      </button>
-                      {user.status === "approved" && (
-                        <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "unapprove")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50">
-                          <X size={14} /> Unapprove
-                        </button>
-                      )}
-                      {user.status === "pending" && (
-                        <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "deny")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50">
-                          <X size={14} /> Deny
-                        </button>
-                      )}
-                      {user.status === "blocked" && (
-                        <button disabled={!!busyId} onClick={() => void updateUser(user.userId, "unblock")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-2 text-xs font-bold text-red-800 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50">
-                          <X size={14} /> Unblock
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  {detailsUserId === user.userId && <UserDetailsPanel user={user} />}
-                  {activityUserId === user.userId && activityLoading && <p className="mt-4 text-sm text-slate-500">Loading saved activity...</p>}
-                  {activityUserId === user.userId && activity && <UserActivityPanel activity={activity} />}
-                  {selectedId === user.userId && selectedAction && (
-                    <form onSubmit={(event) => { event.preventDefault(); void updateUser(user.userId, selectedAction); }} className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-[minmax(0,1fr)_10rem_auto_auto] sm:items-end">
-                      {selectedAction === "block" && (
-                        <label className="text-xs font-semibold text-slate-600">
-                          Reason
-                          <input required value={reason} onChange={(event) => setReason(event.target.value)} maxLength={1000} className="mt-1 block w-full border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-emerald-700 rounded-lg" />
-                        </label>
-                      )}
-                      <label className="text-xs font-semibold text-slate-600">
-                        {selectedAction === "approve" ? "Approval duration (hours)" : "Block duration (hours)"}
-                        <input type="number" min="1" max="8760" required={selectedAction === "block" ? !permanent : !permanentApproval} disabled={selectedAction === "approve" ? permanentApproval : permanent} value={selectedAction === "approve" ? approvalDurationHours : durationHours} onChange={(event) => selectedAction === "approve" ? setApprovalDurationHours(event.target.value) : setDurationHours(event.target.value)} className="mt-1 block w-full border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-emerald-700 disabled:bg-slate-100 rounded-lg" />
-                      </label>
-                      <label className="flex items-center gap-2 py-2 text-sm text-slate-700">
-                        <input type="checkbox" checked={selectedAction === "approve" ? permanentApproval : permanent} onChange={(event) => selectedAction === "approve" ? setPermanentApproval(event.target.checked) : setPermanent(event.target.checked)} /> Permanent
-                      </label>
-                      <button type="submit" disabled={!!busyId} className={`${selectedAction === "approve" ? "bg-emerald-800 hover:bg-emerald-900" : "bg-red-800 hover:bg-red-900"} px-4 py-2 text-sm font-bold text-white disabled:opacity-50 rounded-lg transition-colors`}>
-                        {selectedAction === "approve" ? "Confirm approval" : "Confirm block"}
-                      </button>
-                      {selectedAction === "approve" && (
-                        <div className="sm:col-span-4">
-                          <BatchPicker batches={batches} scope={batchScope} onScopeChange={setBatchScope} selected={selectedBatchIds} onSelectedChange={setSelectedBatchIds} search={batchSearch} onSearchChange={setBatchSearch} />
-                        </div>
-                      )}
-                    </form>
-                  )}
-                </article>
-              ))}
-            </div>
-          )}
-        </TabsContent>
-        <TabsContent value="tiers" forceMount className="mt-6">
-          <TierManager />
-        </TabsContent>
-        <TabsContent value="analytics" forceMount className="mt-6">
-          <VerificationAnalytics />
-        </TabsContent>
-        <TabsContent value="audit" forceMount className="mt-6">
-          <AuditLogs />
-        </TabsContent>
-      </div>
 
       {zoomedProfile && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/80 p-4" role="dialog" aria-modal="true" aria-labelledby="profile-zoom-title" onClick={() => setZoomedProfile(null)}>
