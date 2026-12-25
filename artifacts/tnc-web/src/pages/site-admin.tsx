@@ -221,6 +221,7 @@ export default function SiteAdminPage() {
   const [premiumHours, setPremiumHours] = useState("720");
   const [premiumPermanent, setPremiumPermanent] = useState(true);
   const [extendHours, setExtendHours] = useState("12");
+  const [membershipUserId, setMembershipUserId] = useState<string | null>(null);
 
   async function refreshMembershipStats() {
     try {
@@ -435,9 +436,9 @@ export default function SiteAdminPage() {
         </div>
       </header>
 
-      <nav className="border-b border-slate-200 bg-white px-0 sm:px-0 sticky top-[56px] sm:top-[64px] z-10" aria-label="Admin sections">
-        <div className="w-full flex overflow-x-auto scrollbar-hide pb-2 sm:pb-3">
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as AdminTab)} className="flex gap-1 min-w-[520px]">
+      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as AdminTab)} className="flex flex-col">
+        <nav className="border-b border-slate-200 bg-white sticky top-[56px] sm:top-[64px] z-10" aria-label="Admin sections">
+          <div className="w-full overflow-x-auto scrollbar-hide pb-2 sm:pb-3">
             <TabsList className="gap-0.5 sm:gap-1">
               {([
                 ["users", "Users"],
@@ -450,8 +451,10 @@ export default function SiteAdminPage() {
                 </TabsTrigger>
               ))}
             </TabsList>
+          </div>
+        </nav>
 
-            <TabsContent value="users" forceMount className="mt-6 sm:mt-8 space-y-6">
+        <TabsContent value="users" forceMount className="mt-6 sm:mt-8 space-y-6">
               <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-300 pb-4 mb-6">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">Access management</p>
@@ -648,6 +651,9 @@ export default function SiteAdminPage() {
                               <BookOpen size={13} /> Activity
                             </button>
                           )}
+                          <button disabled={!!busyId} onClick={() => setMembershipUserId(membershipUserId === user.userId ? null : user.userId)} className={`inline-flex items-center gap-1 sm:gap-1.5 border px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold rounded-lg transition-colors ${membershipUserId === user.userId ? "border-amber-500 bg-amber-100 text-amber-900" : user.membershipType === "premium" ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100" : "border-amber-300 text-amber-800 hover:bg-amber-50"}`}>
+                            <Crown size={13} /> Membership
+                          </button>
                           <button disabled={!!busyId} onClick={() => { const opening = !(selectedId === user.userId && selectedAction === "approve"); setSelectedId(opening ? user.userId : null); setSelectedAction(opening ? "approve" : null); setReason(""); const existing = user.batches ?? []; setSelectedBatchIds(existing.map((batch) => batch.courseId)); setBatchScope(existing.length ? "specific" : "all"); setBatchSearch(""); }} className="inline-flex items-center gap-1 sm:gap-1.5 bg-emerald-800 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold text-white hover:bg-emerald-900 disabled:opacity-50 rounded-lg transition-colors">
                             <Check size={13} /> {user.status === "approved" ? "Set approval" : "Approve"}
                           </button>
@@ -696,6 +702,19 @@ export default function SiteAdminPage() {
                           )}
                         </form>
                       )}
+                      {membershipUserId === user.userId && (
+                        <MembershipPanel
+                          user={user}
+                          busy={!!busyId}
+                          premiumHours={premiumHours}
+                          premiumPermanent={premiumPermanent}
+                          extendHours={extendHours}
+                          onPremiumHoursChange={setPremiumHours}
+                          onPremiumPermanentChange={setPremiumPermanent}
+                          onExtendHoursChange={setExtendHours}
+                          onAction={(action) => void membershipAction(user.userId, action)}
+                        />
+                      )}
                     </article>
                   ))}
                 </div>
@@ -711,9 +730,7 @@ export default function SiteAdminPage() {
             <TabsContent value="audit" forceMount className="mt-8">
               <AuditLogs />
             </TabsContent>
-          </Tabs>
-        </div>
-      </nav>
+      </Tabs>
 
       {zoomedProfile && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/80 p-4" role="dialog" aria-modal="true" aria-labelledby="profile-zoom-title" onClick={() => setZoomedProfile(null)}>
@@ -727,6 +744,85 @@ export default function SiteAdminPage() {
         </div>
       )}
     </main>
+  );
+}
+
+function MembershipPanel({
+  user,
+  busy,
+  premiumHours,
+  premiumPermanent,
+  extendHours,
+  onPremiumHoursChange,
+  onPremiumPermanentChange,
+  onExtendHoursChange,
+  onAction,
+}: {
+  user: AdminAccessUser;
+  busy: boolean;
+  premiumHours: string;
+  premiumPermanent: boolean;
+  extendHours: string;
+  onPremiumHoursChange: (value: string) => void;
+  onPremiumPermanentChange: (value: boolean) => void;
+  onExtendHoursChange: (value: string) => void;
+  onAction: (action: "premium" | "free" | "reset-verification" | "revoke-verification" | "extend-verification") => void;
+}) {
+  const isPremium = user.membershipType === "premium";
+  return (
+    <section className="mt-4 sm:mt-5 border-t border-slate-100 pt-3 sm:pt-4" aria-label="Membership management">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Membership</p>
+        <span className={`px-2 py-0.5 text-[10px] sm:text-xs font-bold uppercase rounded ${isPremium ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}`}>
+          {isPremium ? "Premium" : "Free"}
+        </span>
+        {isPremium && (
+          <span className="text-[10px] sm:text-xs text-slate-500">
+            {user.premiumExpiresAt ? `Expires ${new Date(user.premiumExpiresAt).toLocaleString()}` : "Never expires"}
+          </span>
+        )}
+      </div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="border border-amber-200 bg-amber-50/60 p-3 rounded-lg">
+          <p className="text-xs font-bold text-amber-900">Premium access</p>
+          <label className="mt-2 flex items-center gap-2 text-[11px] sm:text-xs text-slate-700">
+            <input type="checkbox" checked={premiumPermanent} onChange={(event) => onPremiumPermanentChange(event.target.checked)} /> Permanent
+          </label>
+          <label className="mt-2 block text-[10px] sm:text-xs font-semibold text-slate-600">
+            Duration (hours)
+            <input type="number" min="1" max="8760" disabled={premiumPermanent} value={premiumHours} onChange={(event) => onPremiumHoursChange(event.target.value)} className="mt-1 block w-full border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-amber-600 disabled:bg-slate-100 rounded-lg" />
+          </label>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" disabled={busy} onClick={() => onAction("premium")} className="inline-flex items-center gap-1.5 bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-50 rounded-lg transition-colors">
+              <Crown size={13} /> {isPremium ? "Update premium" : "Make premium"}
+            </button>
+            {isPremium && (
+              <button type="button" disabled={busy} onClick={() => onAction("free")} className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-1.5 text-xs font-bold text-red-800 hover:bg-red-50 disabled:opacity-50 rounded-lg transition-colors">
+                <X size={13} /> Remove premium
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="border border-slate-200 bg-slate-50 p-3 rounded-lg">
+          <p className="text-xs font-bold text-slate-700">Verification</p>
+          <label className="mt-2 block text-[10px] sm:text-xs font-semibold text-slate-600">
+            Extend by (hours)
+            <input type="number" min="1" max="8760" value={extendHours} onChange={(event) => onExtendHoursChange(event.target.value)} className="mt-1 block w-full border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-emerald-700 rounded-lg" />
+          </label>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" disabled={busy} onClick={() => onAction("extend-verification")} className="inline-flex items-center gap-1.5 bg-emerald-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-900 disabled:opacity-50 rounded-lg transition-colors">
+              <Clock3 size={13} /> Extend
+            </button>
+            <button type="button" disabled={busy} onClick={() => onAction("reset-verification")} className="border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-white disabled:opacity-50 rounded-lg transition-colors">
+              Reset
+            </button>
+            <button type="button" disabled={busy} onClick={() => onAction("revoke-verification")} className="border border-red-200 px-3 py-1.5 text-xs font-bold text-red-800 hover:bg-red-50 disabled:opacity-50 rounded-lg transition-colors">
+              Revoke
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
