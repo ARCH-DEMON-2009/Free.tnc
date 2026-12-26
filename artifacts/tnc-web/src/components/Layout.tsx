@@ -274,7 +274,7 @@ export default function Layout({ children }: LayoutProps) {
                 onClick={handleJoinChannel}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 text-white hover:bg-white/25 transition-colors"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border border-white/30 hover:bg-[hsl(var(--primary))]/90 transition-colors"
                 data-testid="nav-join-channel"
               >
                 <Send size={14} />

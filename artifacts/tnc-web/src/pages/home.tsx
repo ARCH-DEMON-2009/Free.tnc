@@ -10,9 +10,55 @@ import ContinueWatching from "@/components/ContinueWatching";
 import StreakCalendar from "@/components/StreakCalendar";
 import { getUser } from "@/lib/auth";
 import CoursePrice from "@/components/CoursePrice";
-import { BATCH_THUMBNAIL_URL } from "@/lib/course-media";
+import { BATCH_THUMBNAIL_URL, getCourseThumbnail } from "@/lib/course-media";
 
 const TEST_SITE_URL = "https://test.tncnursing.site/tnc-tests/";
+
+const DESCRIPTION_NOISE = /coupon|promo\s*code|\bcode\b|actual price|\bprice\b|₹|\brs\.?\b|offer|discount|blank|rakhna|test\s*ftis|months?\s*end|^description$/i;
+
+function cleanDescription(raw?: string | null): string {
+  if (!raw) return "";
+  const summary = raw
+    .split(/\r?\n|(?<=[.!?])\s+|\s{2,}/)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0 && !DESCRIPTION_NOISE.test(part))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!summary) return "";
+  return summary.length > 150 ? `${summary.slice(0, 150).replace(/\s+\S*$/, "")}…` : summary;
+}
+
+const COURSE_COPY_OVERRIDES: { match: RegExp; name?: string; description: string }[] = [
+  {
+    match: /test\s*ftis/i,
+    name: "Comprehensive Nursing Foundation Batch",
+    description: "Full-length mock tests and foundation revision for nursing exams.",
+  },
+  {
+    match: /3875|months?\s*end\s*offer/i,
+    description: "High-yield question bank and live MCQ discussion designed for NORCET revision.",
+  },
+  {
+    match: /1st\s*october/i,
+    description: "Comprehensive theory batch covering all core nursing subjects with expert AIIMS faculty.",
+  },
+  {
+    match: /1st\s*september/i,
+    description: "Complete regular theory batch with live sessions, recorded backups, and curated study materials.",
+  },
+];
+
+function resolveCourseCopy(name: string, rawDescription?: string | null) {
+  const cleanName = (name ?? "").trim();
+  const raw = rawDescription ?? "";
+  const nameRule = COURSE_COPY_OVERRIDES.find((rule) => rule.name && rule.match.test(cleanName));
+  const descriptionRule = COURSE_COPY_OVERRIDES.find((rule) => rule.match.test(`${cleanName} ${raw}`));
+  return {
+    name: nameRule?.name ?? cleanName,
+    description: descriptionRule?.description ?? cleanDescription(raw),
+  };
+}
 
 function SliderCarousel() {
   const { data: sliders, isLoading } = useGetSliders();
@@ -149,10 +195,12 @@ function StreakWidget() {
   );
 }
 
-function CourseCard({ course }: { course: { id: number; rowId: string; name: string; description: string; price?: string; imageUrl?: string | null; createdAt?: string } }) {
+function CourseCard({ course, position }: { course: { id: number; rowId: string; name: string; description: string; price?: string; imageUrl?: string | null; createdAt?: string }; position: number }) {
   const isNew = course.createdAt
     ? (Date.now() - new Date(course.createdAt).getTime()) / (1000 * 60 * 60 * 24) <= 30
     : false;
+  const copy = resolveCourseCopy(course.name, course.description);
+  const hasOffer = /offer|discount/i.test(course.description ?? "");
 
   return (
     <motion.div
@@ -162,8 +210,9 @@ function CourseCard({ course }: { course: { id: number; rowId: string; name: str
     >
       <div className="relative h-44 overflow-hidden bg-[hsl(var(--muted))]">
         <img
-          src={BATCH_THUMBNAIL_URL}
-          alt={course.name}
+          src={getCourseThumbnail(course, position)}
+          alt={copy.name}
+          onError={(e) => { (e.target as HTMLImageElement).src = BATCH_THUMBNAIL_URL; }}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
         {isNew && (
@@ -174,9 +223,14 @@ function CourseCard({ course }: { course: { id: number; rowId: string; name: str
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
       <div className="p-5">
-        <h3 className="font-bold text-gray-900 text-sm leading-snug line-clamp-2 mb-1">{course.name}</h3>
-        {course.description && course.description !== "" && course.description !== "Description" && (
-          <p className="text-xs text-gray-500 line-clamp-2 mb-3">{course.description}</p>
+        <h3 className="font-bold text-gray-900 text-sm leading-snug line-clamp-2 mb-1">{copy.name}</h3>
+        {copy.description && (
+          <p className="text-xs text-gray-500 line-clamp-2 mb-3">{copy.description}</p>
+        )}
+        {hasOffer && (
+          <div className="mb-3 inline-flex items-center gap-1 bg-[hsl(var(--secondary))]/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[hsl(var(--accent))]">
+            <Zap size={9} /> Limited offer
+          </div>
         )}
         <CoursePrice price={course.price} />
         <div className="flex gap-2 mt-3">
@@ -202,7 +256,7 @@ export default function HomePage() {
 
   const features = [
     { icon: Video, title: "HD Video Lectures", desc: "Comprehensive video sessions by expert faculty" },
-    { icon: FileText, title: "Digital E-Notes", desc: "Well-structured PDF notes for offline study" },
+    { icon: FileText, title: "Digital Notes", desc: "Well-structured PDF notes for offline study" },
     { icon: Award, title: "NORCET Focused", desc: "Specially designed for AIIMS, NORCET & CHO exams" },
     { icon: CheckCircle, title: "Live Doubt Sessions", desc: "Interactive live batches with real-time support" },
   ];
@@ -217,9 +271,6 @@ export default function HomePage() {
       <SliderCarousel />
       <div className="mx-4 my-6 max-w-5xl md:mx-auto">
         <ContinueWatching />
-        <div className="mt-6 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-          <StreakCalendar />
-        </div>
       </div>
 
       {/* Editorial hero */}
@@ -243,10 +294,10 @@ export default function HomePage() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/courses"
-                className="flex items-center justify-center gap-2 bg-[hsl(var(--secondary))] px-7 py-3.5 text-sm font-bold text-[hsl(var(--foreground))] shadow-[5px_5px_0_hsl(10_78%_61%)] transition-transform hover:-translate-y-1"
+                className="flex items-center justify-center gap-2 bg-[hsl(var(--secondary))] px-7 py-3.5 text-sm font-bold text-[hsl(var(--foreground))] transition-transform hover:-translate-y-1"
                 data-testid="hero-btn-courses"
               >
-                Start with courses <ArrowRight size={16} />
+                Explore courses <ArrowRight size={16} />
               </Link>
               <Link
                 href="/register"
@@ -265,7 +316,7 @@ export default function HomePage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 text-white">
                   <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[hsl(var(--secondary))]"><Stethoscope size={14} /> Exam room ready</div>
-                  <p className="display-serif text-2xl">Study less scattered. Remember more.</p>
+                  <p className="display-serif text-2xl">Study with focus. Remember more.</p>
                 </div>
               </div>
               <div className="flex items-center justify-between px-1 pt-4 text-xs font-semibold uppercase tracking-[0.14em] text-[hsl(var(--muted-foreground))]">
@@ -275,6 +326,13 @@ export default function HomePage() {
           </motion.div>
         </div>
       </section>
+
+      {/* Study activity dashboard */}
+      <div className="mx-4 my-6 max-w-5xl md:mx-auto">
+        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+          <StreakCalendar />
+        </div>
+      </div>
 
       {/* Stats */}
       <section className="border-b border-[hsl(var(--border))] bg-[hsl(var(--card))] py-7">
@@ -350,8 +408,8 @@ export default function HomePage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {courseList.slice(0, 6).map((course) => (
-                <CourseCard key={course.rowId} course={course} />
+              {courseList.slice(0, 6).map((course, index) => (
+                <CourseCard key={course.rowId} course={course} position={index} />
               ))}
             </div>
           )}
@@ -385,7 +443,7 @@ export default function HomePage() {
       {/* Testimonials */}
       <section className="bg-[hsl(var(--background))] px-4 py-16">
         <div className="mx-auto max-w-6xl">
-          <div className="mb-8 flex items-end justify-between border-b border-[hsl(var(--border))] pb-5"><div><p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[hsl(var(--accent))]">Field notes</p><h2 className="display-serif text-4xl text-[hsl(var(--foreground))]">Proof from the desk.</h2></div><span className="hidden text-xs font-bold uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))] sm:block">Student voices / 2023—24</span></div>
+          <div className="mb-8 flex items-end justify-between border-b border-[hsl(var(--border))] pb-5"><div><p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[hsl(var(--accent))]">Student testimonials</p><h2 className="display-serif text-4xl text-[hsl(var(--foreground))]">Stories from our students.</h2></div><span className="hidden text-xs font-bold uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))] sm:block">Student voices / 2023—24</span></div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
               { name: "Priya S.", exam: "AIIMS Nursing 2023", quote: "TNC's structured notes and video lectures helped me score top rank in AIIMS Nursing exam." },
@@ -440,7 +498,7 @@ export default function HomePage() {
             </div>
             <div>
               <div className="font-bold mb-3">Contact</div>
-              <p className="text-white/70 text-sm">For support and queries, reach us through our Telegram group or email.</p>
+              <p className="text-white/70 text-sm">Need help? Email us at help@nnl1.site or join our Telegram group.</p>
               <div className="mt-3 space-y-1.5">
                 <a
                   href="https://t.me/+P4WnXFrrtn85MzU9"
@@ -451,10 +509,10 @@ export default function HomePage() {
                   Join Telegram group
                 </a>
                 <a
-                  href="mailto:shashanksv2009@gmail.com"
+                  href="mailto:help@nnl1.site"
                   className="block text-white/70 hover:text-white text-sm transition-colors"
                 >
-                  shashanksv2009@gmail.com
+                  help@nnl1.site
                 </a>
               </div>
             </div>
