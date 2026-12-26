@@ -29,10 +29,9 @@ function cleanDescription(raw?: string | null): string {
   return summary.length > 150 ? `${summary.slice(0, 150).replace(/\s+\S*$/, "")}…` : summary;
 }
 
-const COURSE_COPY_OVERRIDES: { match: RegExp; name?: string; description: string }[] = [
+const COURSE_COPY_OVERRIDES: { match: RegExp; description: string }[] = [
   {
     match: /test\s*ftis/i,
-    name: "Comprehensive Nursing Foundation Batch",
     description: "Full-length mock tests and foundation revision for nursing exams.",
   },
   {
@@ -49,13 +48,11 @@ const COURSE_COPY_OVERRIDES: { match: RegExp; name?: string; description: string
   },
 ];
 
-function resolveCourseCopy(name: string, rawDescription?: string | null) {
-  const cleanName = (name ?? "").trim();
+function resolveCourseCopy(courseName: string, rawDescription?: string | null) {
   const raw = rawDescription ?? "";
-  const nameRule = COURSE_COPY_OVERRIDES.find((rule) => rule.name && rule.match.test(cleanName));
-  const descriptionRule = COURSE_COPY_OVERRIDES.find((rule) => rule.match.test(`${cleanName} ${raw}`));
+  const descriptionRule = COURSE_COPY_OVERRIDES.find((rule) => rule.match.test(`${courseName} ${raw}`));
   return {
-    name: nameRule?.name ?? cleanName,
+    name: courseName,
     description: descriptionRule?.description ?? cleanDescription(raw),
   };
 }
