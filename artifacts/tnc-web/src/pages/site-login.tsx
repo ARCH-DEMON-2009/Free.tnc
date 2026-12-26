@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, ExternalLink, ShieldCheck } from "lucide-react";
 import { signInWithGoogle } from "@/lib/supabase";
+import { trackEvent } from "@/lib/analytics";
 import GoogleMark from "@/components/GoogleMark";
 
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
@@ -16,6 +17,7 @@ export default function SiteLoginPage() {
   async function login() {
     setError("");
     setBusy(true);
+    trackEvent("login_start");
     try {
       const callback = new URL(`${BASE}/auth/callback`, window.location.origin);
       callback.searchParams.set("next", nextPath);

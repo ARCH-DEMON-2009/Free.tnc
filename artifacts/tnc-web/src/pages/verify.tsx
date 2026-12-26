@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ArrowLeft, CheckCircle2, Clock3, ExternalLink, LogOut, RefreshCw, ShieldCheck, Sparkles, XCircle } from "lucide-react";
 import PageLoader from "@/components/PageLoader";
 import { useSiteAuth } from "@/components/SiteAuthProvider";
 import { customFetch, ApiError } from "@/lib/api-client/custom-fetch";
+import { trackEvent } from "@/lib/analytics";
 
 interface Tier {
   id: string;
@@ -56,6 +57,14 @@ export default function VerifyPage() {
     () => Boolean(new URLSearchParams(window.location.search).get("session")),
   );
   const [justVerified, setJustVerified] = useState<string | null>(null);
+  const trackedConversion = useRef(false);
+
+  useEffect(() => {
+    if (justVerified && !trackedConversion.current) {
+      trackedConversion.current = true;
+      trackEvent("verification_complete");
+    }
+  }, [justVerified]);
 
   const params = new URLSearchParams(window.location.search);
   const sessionIdParam = params.get("session");
@@ -131,6 +140,7 @@ export default function VerifyPage() {
   async function startVerification(tierId: string) {
     setStarting(true);
     setError("");
+    trackEvent("begin_verification", { tier_id: tierId });
     try {
       const result = await customFetch<{
         sessionId: string;

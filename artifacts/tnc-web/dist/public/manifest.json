@@ -1,9 +1,12 @@
 {
   "name": "TNC Nursing Classes",
   "short_name": "TNC Nursing",
-  "description": "India's #1 nursing exam preparation platform. Video lectures, e-notes, mock tests for NORCET, AIIMS, CHO, ESIC.",
+  "description": "Prepare for NORCET, AIIMS, CHO and ESIC nursing exams with HD video lectures, structured e-notes and mock test series. Install TNC Nursing for fast access.",
+  "id": "/",
+  "scope": "/",
   "start_url": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#1e3a8a",
   "theme_color": "#1e3a8a",
   "orientation": "portrait-primary",
@@ -93,6 +96,15 @@
           "type": "image/png"
         }
       ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/opengraph.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "TNC Nursing Classes — nursing exam preparation"
     }
   ]
 }

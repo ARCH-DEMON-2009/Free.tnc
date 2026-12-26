@@ -89,6 +89,20 @@
       "logo": "https://tnc.sunlo.xyz/pwa-512.png",
       "description": "India's leading nursing exam preparation platform offering video lectures, e-notes, mock tests, and test series for NORCET, AIIMS, CHO, ESIC and all government nursing exams.",
       "foundingDate": "2020",
+      "inLanguage": ["en-IN", "hi-IN"],
+      "knowsAbout": [
+        "Nursing",
+        "NORCET",
+        "AIIMS Nursing Officer",
+        "CHO (Community Health Officer)",
+        "ESIC Nursing Officer",
+        "Nursing exam preparation",
+        "Government nursing exams in India"
+      ],
+      "audience": {
+        "@type": "EducationalAudience",
+        "educationalRole": "student"
+      },
       "areaServed": {
         "@type": "Country",
         "name": "India"
@@ -143,6 +157,35 @@
     }
     </script>
     
+    <!-- Service Structured Data (answers + GEO/entity grounding) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "serviceType": "Nursing exam preparation",
+      "name": "TNC Nursing Classes — Nursing Exam Preparation",
+      "description": "Online coaching for NORCET, AIIMS, ESIC and CHO nursing exams with video lectures, e-notes and mock tests.",
+      "provider": {
+        "@type": "EducationalOrganization",
+        "name": "TNC Nursing Classes",
+        "url": "https://tnc.sunlo.xyz/"
+      },
+      "areaServed": {
+        "@type": "Country",
+        "name": "India"
+      },
+      "audience": {
+        "@type": "EducationalAudience",
+        "educationalRole": "student"
+      },
+      "availableChannel": {
+        "@type": "ServiceChannel",
+        "serviceUrl": "https://tnc.sunlo.xyz/",
+        "availableLanguage": ["en", "hi"]
+      }
+    }
+    </script>
+
     <!-- Breadcrumb Structured Data -->
     <script type="application/ld+json">
     {

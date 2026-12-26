@@ -20,4 +20,32 @@ Disallow: /quiz
 Disallow: /auth/
 Disallow: /oauth/
 
+# AI / answer-engine crawlers (AEO & GEO): allow public content so answers can cite us
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 Sitemap: https://tnc.sunlo.xyz/sitemap.xml

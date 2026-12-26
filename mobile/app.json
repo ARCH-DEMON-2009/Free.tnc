@@ -6,9 +6,15 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "scheme": "tncnursing",
+    "description": "Prepare for NORCET, AIIMS, CHO and ESIC nursing exams with HD video lectures, structured e-notes and mock test series.",
+    "primaryColor": "#07175F",
     "ios": {
       "bundleIdentifier": "com.tncnursing.mobile",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "LSApplicationCategoryType": "public.app-category.education"
+      }
     },
     "android": {
       "package": "com.tncnursing.mobile",
@@ -22,7 +28,12 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "TNC Nursing Classes",
+      "shortName": "TNC Nursing",
+      "description": "Nursing exam preparation for NORCET, AIIMS, CHO and ESIC with video lectures, e-notes and mock tests.",
+      "themeColor": "#07175F",
+      "lang": "en-IN"
     },
     "plugins": [
       "expo-video",

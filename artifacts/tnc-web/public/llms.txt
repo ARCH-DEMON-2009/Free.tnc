@@ -24,6 +24,22 @@ Note: the study library, e-notes, test series and analytics are available to sig
 - Mock tests and full-length test series
 - Revision plans, study streaks and progress analytics
 
+## Common questions (concise answers)
+
+- What is TNC Nursing Classes? An online nursing exam preparation platform for India with video lectures, e-notes and mock tests.
+- Which exams are covered? NORCET, AIIMS Nursing Officer, ESIC Nursing Officer, CHO, DSSSB, RUHS and state government nursing exams.
+- Is there free access? Yes. Free access is unlocked by completing a short on-site verification flow; premium access is also available.
+- Does it work on mobile? Yes. TNC Nursing works in mobile browsers and can be installed to the home screen as an app.
+- In which languages is support available? English and Hindi.
+- How do I contact support? Telegram: https://t.me/Tncnursingbot
+
+## Facts
+
+- Official site: https://tnc.sunlo.xyz/
+- Service area: India
+- Audience: nursing students and candidates preparing for government nursing exams
+- Organization type: online education / nursing exam coaching
+
 ## Contact
 
 - Telegram support: https://t.me/Tncnursingbot
