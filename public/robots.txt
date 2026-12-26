@@ -5,7 +5,7 @@ User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://tnc.zxkai.xyz/sitemap.xml
+Sitemap: https://tnc.sunlo.xyz/sitemap.xml
 
 # Disallow admin and private areas
 Disallow: /admin
@@ -24,4 +24,4 @@ Disallow: /oauth/
 Crawl-delay: 10
 
 # Host
-Host: tnc.zxkai.xyz
+Host: tnc.sunlo.xyz

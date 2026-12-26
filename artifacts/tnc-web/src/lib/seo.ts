@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const SITE_URL = "https://tnc.zxkai.xyz";
+const SITE_URL = "https://tnc.sunlo.xyz";
 const DEFAULT_IMAGE = `${SITE_URL}/opengraph.jpg`;
 
 export interface SeoOptions {

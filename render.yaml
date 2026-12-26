@@ -53,8 +53,8 @@ services:
       - key: ADMIN_CHAT_ID
         sync: false
       - key: PUBLIC_APP_URL
-        value: https://tnc.zxkai.xyz
+        value: https://tnc.sunlo.xyz
       - key: PUBLIC_BASE_URL
-        value: https://tnc.zxkai.xyz   # base URL for verification step links
+        value: https://tnc.sunlo.xyz   # base URL for verification step links
       - key: VPLINK_API_KEY
         sync: false           # server-only secret; set manually in the Render dashboard
