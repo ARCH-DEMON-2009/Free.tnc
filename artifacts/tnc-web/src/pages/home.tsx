@@ -441,6 +441,22 @@ export default function HomePage() {
             <div>
               <div className="font-bold mb-3">Contact</div>
               <p className="text-white/70 text-sm">For support and queries, reach us through our Telegram group or email.</p>
+              <div className="mt-3 space-y-1.5">
+                <a
+                  href="https://t.me/+P4WnXFrrtn85MzU9"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-white/70 hover:text-white text-sm transition-colors"
+                >
+                  Join Telegram group
+                </a>
+                <a
+                  href="mailto:shashanksv2009@gmail.com"
+                  className="block text-white/70 hover:text-white text-sm transition-colors"
+                >
+                  shashanksv2009@gmail.com
+                </a>
+              </div>
             </div>
           </div>
           <div className="border-t border-white/20 pt-4 text-center text-xs text-white/50">
