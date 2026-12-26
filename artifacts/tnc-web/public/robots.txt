@@ -1,13 +1,10 @@
 # TNC Nursing Classes - robots.txt
-# Allow all search engines to crawl the site
+# Public pages are crawlable; authenticated/private areas are not.
 
 User-agent: *
 Allow: /
 
-# Sitemap location
-Sitemap: https://tnc.sunlo.xyz/sitemap.xml
-
-# Disallow admin and private areas
+# Private / authenticated areas
 Disallow: /admin
 Disallow: /api/
 Disallow: /pdf/
@@ -16,12 +13,11 @@ Disallow: /buy
 Disallow: /watched
 Disallow: /revision
 Disallow: /analytics
+Disallow: /enotes
 Disallow: /login
+Disallow: /verify
+Disallow: /quiz
 Disallow: /auth/
 Disallow: /oauth/
 
-# Crawl-delay for respectful crawling
-Crawl-delay: 10
-
-# Host
-Host: tnc.sunlo.xyz
+Sitemap: https://tnc.sunlo.xyz/sitemap.xml

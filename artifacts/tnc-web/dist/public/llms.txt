@@ -1,0 +1,30 @@
+# TNC Nursing Classes
+
+> TNC Nursing Classes is an online nursing exam preparation platform for India, offering HD video lectures, structured e-notes, mock tests and test series for NORCET, AIIMS, CHO, ESIC and other government nursing exams.
+
+## Key pages
+
+- [Home](https://tnc.sunlo.xyz/): Overview of nursing exam preparation, features and courses.
+- [Courses](https://tnc.sunlo.xyz/courses): Nursing courses and batches with video lectures and e-notes.
+
+Note: the study library, e-notes, test series and analytics are available to signed-in users after access approval, so they are not listed here as open pages.
+
+## Exams covered
+
+- NORCET (Nursing Officer Recruitment Common Eligibility Test)
+- AIIMS Nursing Officer
+- ESIC Nursing Officer
+- CHO (Community Health Officer)
+- DSSSB, RUHS and state government nursing exams
+
+## Study material
+
+- HD video lectures by expert faculty
+- Structured e-notes and PDFs
+- Mock tests and full-length test series
+- Revision plans, study streaks and progress analytics
+
+## Contact
+
+- Telegram support: https://t.me/Tncnursingbot
+- Site: https://tnc.sunlo.xyz/
