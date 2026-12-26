@@ -10,7 +10,7 @@ import ContinueWatching from "@/components/ContinueWatching";
 import StreakCalendar from "@/components/StreakCalendar";
 import { getUser } from "@/lib/auth";
 import CoursePrice from "@/components/CoursePrice";
-import { BATCH_THUMBNAIL_URL, getCourseThumbnail } from "@/lib/course-media";
+import { BATCH_THUMBNAIL_URL } from "@/lib/course-media";
 
 const TEST_SITE_URL = "https://test.tncnursing.site/tnc-tests/";
 
@@ -192,7 +192,7 @@ function StreakWidget() {
   );
 }
 
-function CourseCard({ course, position }: { course: { id: number; rowId: string; name: string; description: string; price?: string; imageUrl?: string | null; createdAt?: string }; position: number }) {
+function CourseCard({ course }: { course: { id: number; rowId: string; name: string; description: string; price?: string; imageUrl?: string | null; createdAt?: string } }) {
   const isNew = course.createdAt
     ? (Date.now() - new Date(course.createdAt).getTime()) / (1000 * 60 * 60 * 24) <= 30
     : false;
@@ -207,9 +207,8 @@ function CourseCard({ course, position }: { course: { id: number; rowId: string;
     >
       <div className="relative h-44 overflow-hidden bg-[hsl(var(--muted))]">
         <img
-          src={getCourseThumbnail(course, position)}
+          src={BATCH_THUMBNAIL_URL}
           alt={copy.name}
-          onError={(e) => { (e.target as HTMLImageElement).src = BATCH_THUMBNAIL_URL; }}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
         {isNew && (
@@ -405,8 +404,8 @@ export default function HomePage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {courseList.slice(0, 6).map((course, index) => (
-                <CourseCard key={course.rowId} course={course} position={index} />
+              {courseList.slice(0, 6).map((course) => (
+                <CourseCard key={course.rowId} course={course} />
               ))}
             </div>
           )}
