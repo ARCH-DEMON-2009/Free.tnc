@@ -208,6 +208,7 @@ export default function HomePage() {
   ];
 
   const exams = ["NORCET", "AIIMS Nursing", "ESIC Nursing", "CHO (Community Health)", "DSSSB", "RUHS", "State Nursing Exams"];
+  const [selectedExam, setSelectedExam] = useState(exams[0]);
 
   const courseList = Array.isArray(courses) ? courses : [];
 
@@ -363,12 +364,19 @@ export default function HomePage() {
           <div className="mb-8 max-w-xl"><p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[hsl(var(--secondary))]">Know the route</p><h2 className="display-serif text-4xl">One desk. Many destinations.</h2><p className="mt-3 text-sm leading-relaxed text-white/65">Build a focused plan for the exam that matters to you, then keep showing up.</p></div>
           <div className="flex flex-wrap gap-3">
             {exams.map((exam) => (
-              <div
+              <button
                 key={exam}
-                className="border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold backdrop-blur-sm transition-colors hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))]"
+                type="button"
+                onClick={() => setSelectedExam(exam)}
+                aria-pressed={selectedExam === exam}
+                className={`border px-4 py-3 text-sm font-semibold transition-colors ${
+                  selectedExam === exam
+                    ? "border-white bg-white text-[hsl(var(--foreground))]"
+                    : "border-white/20 bg-white/10 backdrop-blur-sm hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))]"
+                }`}
               >
                 {exam}
-              </div>
+              </button>
             ))}
           </div>
         </div>
