@@ -2,46 +2,46 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://tnc.sunlo.xyz/</loc>
+    <loc>https://tncc.sunlo.xyz/</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en-IN" href="https://tnc.sunlo.xyz/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://tnc.sunlo.xyz/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tnc.sunlo.xyz/" />
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://tncc.sunlo.xyz/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tncc.sunlo.xyz/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tncc.sunlo.xyz/" />
   </url>
   <url>
-    <loc>https://tnc.sunlo.xyz/courses</loc>
+    <loc>https://tncc.sunlo.xyz/courses</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://tnc.sunlo.xyz/enotes</loc>
+    <loc>https://tncc.sunlo.xyz/enotes</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://tnc.sunlo.xyz/videos</loc>
+    <loc>https://tncc.sunlo.xyz/videos</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://tnc.sunlo.xyz/leaderboard</loc>
+    <loc>https://tncc.sunlo.xyz/leaderboard</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://tnc.sunlo.xyz/quiz</loc>
+    <loc>https://tncc.sunlo.xyz/quiz</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://tnc.sunlo.xyz/buy</loc>
+    <loc>https://tncc.sunlo.xyz/buy</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

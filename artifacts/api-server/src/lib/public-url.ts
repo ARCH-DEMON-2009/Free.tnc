@@ -1,4 +1,4 @@
-const CANONICAL_PUBLIC_URL = "https://tnc.sunlo.xyz";
+const CANONICAL_PUBLIC_URL = "https://tncc.sunlo.xyz";
 
 const BLOCKED_HOST_SUFFIXES = ["onrender.com"];
 const BLOCKED_EXACT_HOSTS = new Set(["courses.tncnursing.site", "tnc.zxkai.xyz"]);

@@ -4,8 +4,8 @@
 
 ## Key pages
 
-- [Home](https://tnc.sunlo.xyz/): Overview of nursing exam preparation, features and courses.
-- [Courses](https://tnc.sunlo.xyz/courses): Nursing courses and batches with video lectures and e-notes.
+- [Home](https://tncc.sunlo.xyz/): Overview of nursing exam preparation, features and courses.
+- [Courses](https://tncc.sunlo.xyz/courses): Nursing courses and batches with video lectures and e-notes.
 
 Note: the study library, e-notes, test series and analytics are available to signed-in users after access approval, so they are not listed here as open pages.
 
@@ -35,7 +35,7 @@ Note: the study library, e-notes, test series and analytics are available to sig
 
 ## Facts
 
-- Official site: https://tnc.sunlo.xyz/
+- Official site: https://tncc.sunlo.xyz/
 - Service area: India
 - Audience: nursing students and candidates preparing for government nursing exams
 - Organization type: online education / nursing exam coaching
@@ -43,4 +43,4 @@ Note: the study library, e-notes, test series and analytics are available to sig
 ## Contact
 
 - Telegram support: https://t.me/Tncnursingbot
-- Site: https://tnc.sunlo.xyz/
+- Site: https://tncc.sunlo.xyz/
