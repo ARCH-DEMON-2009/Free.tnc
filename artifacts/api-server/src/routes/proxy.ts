@@ -1275,6 +1275,16 @@ router.post("/purchases", async (req: Request, res: Response): Promise<void> => 
       amount: (amount as number) ?? null, paymentId: (paymentId as string) ?? null,
       createdAt: new Date().toISOString(),
     });
+
+    try {
+      const { grantReferralReward } = await import("../lib/referral");
+      const reward = await grantReferralReward(userId as string);
+      if (reward.granted) {
+        logger.info({ userId, rewardType: reward.rewardType }, "Referral reward granted after purchase");
+      }
+    } catch (rewardErr) {
+      logger.error({ err: rewardErr, userId }, "Referral reward grant after purchase failed");
+    }
   } catch (err) {
     logger.error({ err }, "Failed to create purchase");
     res.status(500).json({ error: "Failed to create purchase" });

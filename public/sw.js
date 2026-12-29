@@ -19,6 +19,36 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+self.addEventListener("push", (event) => {
+  const data = event.data ? event.data.json() : {};
+  const title = data.title || "TNC Nursing";
+  const body = data.body || "You have a new notification.";
+  const url = data.url || "/";
+  const icon = data.icon || "/logo.svg";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon,
+      badge: "/pwa-192.png",
+      tag: data.tag || "tnc-notification",
+      data: { url },
+      requireInteraction: data.requireInteraction ?? false,
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url ?? "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      const running = clients.find((client) => client.url.includes(url) || client.url.endsWith("/"));
+      if (running) return running.focus();
+      if (self.clients.openWindow) return self.clients.openWindow(url);
+    }),
+  );
+});
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
