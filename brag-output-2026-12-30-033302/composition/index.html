@@ -1,0 +1,187 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"color-hero-1","type":"color","label":"Hero ground start","default":"#112236"},
+    {"id":"color-hero-2","type":"color","label":"Hero ground mid","default":"#214B54"},
+    {"id":"color-hero-3","type":"color","label":"Hero ground end","default":"#1B4B3F"},
+    {"id":"color-primary","type":"color","label":"Primary teal","default":"#205B4C"},
+    {"id":"color-lime","type":"color","label":"Brand lime","default":"#BBD936"},
+    {"id":"color-accent","type":"color","label":"Accent coral","default":"#C04026"},
+    {"id":"color-ink","type":"color","label":"Ink","default":"#182522"},
+    {"id":"color-ice","type":"color","label":"Ice background","default":"#F1F5F9"},
+    {"id":"font-display","type":"string","label":"Display font","default":"Outfit"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --hero-1: #112236;
+        --hero-2: #214b54;
+        --hero-3: #1b4b3f;
+        --primary: #205b4c;
+        --lime: #bbd936;
+        --accent: #c04026;
+        --ink: #182522;
+        --muted: #546973;
+        --ice: #f1f5f9;
+        --card: #fbfdfe;
+        --border: #cbd9e2;
+        --font-display: "Outfit", "Inter", sans-serif;
+        --font-body: "Inter", "Outfit", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--hero-1);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        font-family: var(--font-body);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="20.4"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Scene 1 — Hook (0.00 – 3.01) -->
+      <div
+        id="scene1"
+        data-composition-id="scene1"
+        data-composition-src="compositions/scene1.html"
+        data-start="0"
+        data-duration="3.01"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- Scene 2 — The library (3.01 – 7.35) -->
+      <div
+        id="scene2"
+        data-composition-id="scene2"
+        data-composition-src="compositions/scene2.html"
+        data-start="3.01"
+        data-duration="4.34"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- Scene 3 — The numbers (7.35 – 10.00) -->
+      <div
+        id="scene3"
+        data-composition-id="scene3"
+        data-composition-src="compositions/scene3.html"
+        data-start="7.35"
+        data-duration="2.65"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- Scene 4 — The working app (10.00 – 13.64) -->
+      <div
+        id="scene4"
+        data-composition-id="scene4"
+        data-composition-src="compositions/scene4.html"
+        data-start="10"
+        data-duration="3.64"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- Scene 5 — Referral & reminders (13.64 – 17.47) -->
+      <div
+        id="scene5"
+        data-composition-id="scene5"
+        data-composition-src="compositions/scene5.html"
+        data-start="13.64"
+        data-duration="3.83"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- Scene 6 — Outro (17.47 – 20.40) -->
+      <div
+        id="scene6"
+        data-composition-id="scene6"
+        data-composition-src="compositions/scene6.html"
+        data-start="17.47"
+        data-duration="2.93"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- Music bed -->
+      <audio
+        id="bg-music"
+        class="clip"
+        data-start="0"
+        data-duration="20.4"
+        data-track-index="10"
+        data-volume="0.34"
+        data-fade-in="0.4"
+        data-fade-out="1.6"
+        src="assets/music/happy-beats-business-moves-vol-10-by-ende-dot-app.mp3"
+      ></audio>
+
+      <!-- Sound design -->
+      <audio id="sfx-strip" data-start="3.13" data-duration="0.05" data-track-index="11" data-volume="0.4" src="assets/sfx/interface/select_008.ogg"></audio>
+      <audio id="sfx-card-1" data-start="4.01" data-duration="0.11" data-track-index="12" data-volume="0.55" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-card-4" data-start="4.82" data-duration="0.2" data-track-index="13" data-volume="0.55" src="assets/sfx/interface/drop_002.ogg"></audio>
+      <audio id="sfx-stats" data-start="7.92" data-duration="0.18" data-track-index="14" data-volume="0.5" src="assets/sfx/casino/chip-lay-1.ogg"></audio>
+      <audio id="sfx-rank-1" data-start="11.46" data-duration="0.23" data-track-index="15" data-volume="0.45" src="assets/sfx/casino/chip-lay-2.ogg"></audio>
+      <audio id="sfx-rank-3" data-start="12.36" data-duration="0.23" data-track-index="16" data-volume="0.42" src="assets/sfx/casino/chip-lay-2.ogg"></audio>
+      <audio id="sfx-card-in" data-start="13.69" data-duration="0.11" data-track-index="17" data-volume="0.5" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-type-1" data-start="14.5" data-duration="0.14" data-track-index="18" data-volume="0.35" src="assets/sfx/keyboard/keypress-001.wav"></audio>
+      <audio id="sfx-type-2" data-start="14.7" data-duration="0.14" data-track-index="19" data-volume="0.32" src="assets/sfx/keyboard/keypress-004.wav"></audio>
+      <audio id="sfx-type-3" data-start="14.9" data-duration="0.14" data-track-index="20" data-volume="0.32" src="assets/sfx/keyboard/keypress-009.wav"></audio>
+      <audio id="sfx-type-4" data-start="15.1" data-duration="0.14" data-track-index="21" data-volume="0.3" src="assets/sfx/keyboard/keypress-014.wav"></audio>
+      <audio id="sfx-copy" data-start="15.26" data-duration="0.01" data-track-index="22" data-volume="0.6" src="assets/sfx/interface/click_002.ogg"></audio>
+      <audio id="sfx-reward" data-start="15.49" data-duration="1.5" data-track-index="23" data-volume="0.45" src="assets/sfx/impact/impactBell_heavy_000.ogg"></audio>
+      <audio id="sfx-notify" data-start="15.69" data-duration="0.55" data-track-index="24" data-volume="0.45" src="assets/sfx/impact/impactPlate_light_000.ogg"></audio>
+      <audio id="sfx-domain" data-start="18.01" data-duration="0.66" data-track-index="25" data-volume="0.5" src="assets/sfx/impact/impactBell_heavy_003.ogg"></audio>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+      window.__timelines["main"].seek(0);
+    </script>
+  </body>
+</html>

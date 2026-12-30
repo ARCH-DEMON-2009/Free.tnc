@@ -1,0 +1,144 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f1f5f9;
+      font-family: "Inter", "Outfit", sans-serif;
+      color: #182522;
+    }
+    .grid-dots {
+      position: absolute;
+      inset: 0;
+      opacity: 0.5;
+      background-image: radial-gradient(circle at 1px 1px, rgba(32, 91, 76, 0.16) 1px, transparent 0);
+      background-size: 26px 26px;
+    }
+    .stack {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 1740px;
+    }
+    #s3-kicker {
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      color: #205b4c;
+    }
+    #s3-rule {
+      width: 96px;
+      height: 8px;
+      border-radius: 4px;
+      background: #bbd936;
+      margin-top: 18px;
+      transform-origin: left center;
+    }
+    #s3-card {
+      margin-top: 50px;
+      width: 1620px;
+      padding: 64px 52px;
+      border-radius: 32px;
+      background: #fbfdfe;
+      border: 1px solid #cbd9e2;
+      box-shadow: 0 40px 90px -46px rgba(11, 44, 66, 0.35);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    #s3-card .stat {
+      text-align: center;
+      padding: 0 18px;
+      border-right: 1px solid #e3ebf0;
+    }
+    #s3-card .stat:last-child {
+      border-right: none;
+    }
+    #s3-card .num {
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 104px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: #205b4c;
+    }
+    #s3-card .lab {
+      margin-top: 16px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #546973;
+    }
+  </style>
+  <div id="root" data-composition-id="scene3" data-width="1920" data-height="1080">
+    <div class="grid-dots"></div>
+    <div class="clip" id="s3-clip" data-start="0" data-duration="2.65" data-track-index="2">
+      <div class="stack">
+        <div id="s3-kicker">Trusted by aspirants across India</div>
+        <div id="s3-rule"></div>
+        <div id="s3-card">
+          <div class="stat">
+            <div class="num" id="s3-n1">0</div>
+            <div class="lab">Students Enrolled</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="s3-n2">0</div>
+            <div class="lab">Courses</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="s3-n3">0</div>
+            <div class="lab">Video Lectures</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="s3-n4">0</div>
+            <div class="lab">Mock Tests</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    function inGroup(n) {
+      var s = String(n);
+      if (s.length <= 3) return s;
+      var last3 = s.slice(-3);
+      var rest = s.slice(0, -3);
+      var out = "";
+      while (rest.length > 2) {
+        out = "," + rest.slice(-2) + out;
+        rest = rest.slice(0, -2);
+      }
+      if (rest.length) out = rest + out;
+      return out + "," + last3;
+    }
+    var tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s3-kicker", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0.05);
+    tl.fromTo("#s3-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "expo.out" }, 0.15);
+    tl.fromTo("#s3-card", { opacity: 0, y: 46, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "expo.out" }, 0.18);
+    var stats = document.querySelectorAll("#s3-card .stat");
+    for (var i = 0; i < stats.length; i++) {
+      tl.fromTo(stats[i], { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0.57 + i * 0.09);
+    }
+    var targets = [150000, 90, 59000, 6700];
+    for (var j = 0; j < targets.length; j++) {
+      (function (idx, target) {
+        var el = document.getElementById("s3-n" + (idx + 1));
+        var proxy = { v: 0 };
+        tl.to(proxy, {
+          v: target,
+          duration: 1.0,
+          ease: "power2.out",
+          onUpdate: function () {
+            el.textContent = inGroup(Math.round(proxy.v)) + "+";
+          },
+        }, 0.95);
+      })(j, targets[j]);
+    }
+    window.__timelines["scene3"] = tl;
+  </script>
+</template>

@@ -1,0 +1,210 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f1f5f9;
+      font-family: "Inter", "Outfit", sans-serif;
+      color: #182522;
+    }
+    .grid-dots {
+      position: absolute;
+      inset: 0;
+      opacity: 0.5;
+      background-image: radial-gradient(circle at 1px 1px, rgba(32, 91, 76, 0.16) 1px, transparent 0);
+      background-size: 26px 26px;
+    }
+    .row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 60px;
+      width: 1760px;
+    }
+    #s5-card {
+      width: 1040px;
+      background: #fbfdfe;
+      border: 1px solid #cbd9e2;
+      border-radius: 30px;
+      padding: 50px 52px;
+      box-shadow: 0 40px 90px -44px rgba(11, 44, 66, 0.35);
+      text-align: left;
+    }
+    #s5-card h2 {
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 48px;
+      font-weight: 800;
+      color: #182522;
+    }
+    #s5-card .ds {
+      margin-top: 10px;
+      font-size: 28px;
+      font-weight: 500;
+      color: #546973;
+      line-height: 1.4;
+    }
+    #s5-code-row {
+      margin-top: 30px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    #s5-code {
+      flex: 1;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      background: #eef2f6;
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 48px;
+      font-weight: 900;
+      letter-spacing: 8px;
+      color: #182522;
+    }
+    #s5-copy {
+      height: 100px;
+      padding: 0 38px;
+      border-radius: 18px;
+      background: #205b4c;
+      color: #ffffff;
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 29px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    #s5-reward {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 28px;
+      border-radius: 18px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    #s5-reward .bolt {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      border-radius: 12px;
+      background: #065f46;
+      color: #ecfdf5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    #s5-note {
+      width: 660px;
+      background: #fbfdfe;
+      border: 1px solid #cbd9e2;
+      border-radius: 26px;
+      padding: 30px 34px;
+      box-shadow: 0 36px 80px -40px rgba(11, 44, 66, 0.4);
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      text-align: left;
+    }
+    #s5-note .ico {
+      width: 60px;
+      height: 60px;
+      flex: none;
+      border-radius: 16px;
+      background: #eef2f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #s5-note .ico svg {
+      width: 30px;
+      height: 30px;
+      stroke: #205b4c;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #s5-note .ttl {
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: #182522;
+    }
+    #s5-note .body {
+      margin-top: 4px;
+      font-size: 26px;
+      font-weight: 500;
+      color: #546973;
+    }
+    #s5-note .when {
+      margin-left: auto;
+      font-size: 20px;
+      font-weight: 700;
+      color: #546973;
+    }
+  </style>
+  <div id="root" data-composition-id="scene5" data-width="1920" data-height="1080">
+    <div class="grid-dots"></div>
+    <div class="clip" id="s5-clip" data-start="0" data-duration="3.83" data-track-index="2">
+      <div class="row">
+        <div id="s5-card">
+          <h2 id="s5-h2">Your referral code</h2>
+          <div class="ds" id="s5-ds">They buy premium, you get 1 week ads-free premium.</div>
+          <div id="s5-code-row">
+            <div id="s5-code"><span id="s5-code-text">TNC</span></div>
+            <div id="s5-copy">Copy link</div>
+          </div>
+          <div id="s5-reward"><span class="bolt">✓</span><span id="s5-reward-text">+1 week premium for your friend</span></div>
+        </div>
+        <div id="s5-note">
+          <div class="ico">
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
+          </div>
+          <div>
+            <div class="ttl">New batch alert</div>
+            <div class="body">Live class at 8:00 PM.</div>
+          </div>
+          <div class="when">now</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    var tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s5-card", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 0.05);
+    tl.fromTo("#s5-h2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.1);
+    tl.fromTo("#s5-ds", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.3);
+    tl.fromTo("#s5-code", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0.68);
+    tl.fromTo("#s5-copy", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0.82);
+    // Typing the referral code character by character.
+    var code = "TNC-8H2K";
+    var el = document.getElementById("s5-code-text");
+    var proxy = { n: 0 };
+    tl.to(proxy, {
+      n: code.length,
+      duration: 0.75,
+      ease: "none",
+      onUpdate: function () {
+        el.textContent = code.slice(0, Math.floor(proxy.n));
+      },
+    }, 0.8);
+    // Simulated tap on "Copy link".
+    tl.to("#s5-copy", { scale: 0.93, duration: 0.09, ease: "power2.out" }, 1.62);
+    tl.to("#s5-copy", { scale: 1, duration: 0.28, ease: "back.out(2)" }, 1.71);
+    // Reward banner.
+    tl.fromTo("#s5-reward", { opacity: 0, y: 22, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "expo.out" }, 1.85);
+    // Notification sliding in.
+    tl.fromTo("#s5-note", { opacity: 0, x: 90 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 2.05);
+    window.__timelines["scene5"] = tl;
+  </script>
+</template>

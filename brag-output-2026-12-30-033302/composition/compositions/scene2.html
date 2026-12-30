@@ -1,0 +1,177 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: linear-gradient(128deg, #112236 0%, #214b54 58%, #1b4b3f 100%);
+      font-family: "Inter", "Outfit", sans-serif;
+      color: #ffffff;
+    }
+    .ground-dots {
+      position: absolute;
+      inset: 0;
+      opacity: 0.12;
+      background-image: radial-gradient(circle at 1px 1px, rgba(235, 250, 255, 0.75) 1px, transparent 0);
+      background-size: 34px 34px;
+      -webkit-mask-image: linear-gradient(90deg, transparent, black 55%, transparent);
+      mask-image: linear-gradient(90deg, transparent, black 55%, transparent);
+    }
+    .stack {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 1740px;
+    }
+    #s2-kicker {
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      color: #bbd936;
+      margin-bottom: 26px;
+    }
+    #s2-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    #s2-strip .exam {
+      padding: 15px 26px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 29px;
+      font-weight: 700;
+      color: #eaf6fa;
+      white-space: nowrap;
+    }
+    #s2-strip .exam.hot {
+      background: #bbd936;
+      border-color: #bbd936;
+      color: #182522;
+    }
+    #s2-grid {
+      margin-top: 52px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      width: 1620px;
+    }
+    #s2-grid .card {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 38px 40px;
+      border-radius: 24px;
+      background: rgba(251, 253, 254, 0.97);
+      box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.7);
+      text-align: left;
+    }
+    #s2-grid .ico {
+      width: 98px;
+      height: 98px;
+      flex: none;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #e8f3f4, #d3e6e8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #s2-grid .ico svg {
+      width: 52px;
+      height: 52px;
+      stroke: #205b4c;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #s2-grid .ttl {
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 44px;
+      font-weight: 800;
+      color: #182522;
+      letter-spacing: -0.5px;
+    }
+    #s2-grid .ds {
+      margin-top: 6px;
+      font-size: 28px;
+      font-weight: 500;
+      color: #546973;
+    }
+  </style>
+  <div id="root" data-composition-id="scene2" data-width="1920" data-height="1080">
+    <div class="ground-dots"></div>
+    <div class="clip" id="s2-clip" data-start="0" data-duration="4.34" data-track-index="2">
+      <div class="stack">
+        <div id="s2-kicker">One platform, every nursing exam</div>
+        <div id="s2-strip">
+          <div class="exam hot">NORCET</div>
+          <div class="exam">AIIMS Nursing</div>
+          <div class="exam">ESIC Nursing</div>
+          <div class="exam">CHO (Community Health)</div>
+          <div class="exam">DSSSB</div>
+          <div class="exam">RUHS</div>
+          <div class="exam">State Nursing Exams</div>
+        </div>
+        <div id="s2-grid">
+          <div class="card">
+            <div class="ico">
+              <svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"></rect><path d="M16 10.5 22 7v10l-6-3.5z"></path></svg>
+            </div>
+            <div>
+              <div class="ttl">HD Video Lectures</div>
+              <div class="ds">Expert faculty, full syllabus</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ico">
+              <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h4"></path></svg>
+            </div>
+            <div>
+              <div class="ttl">Digital Notes</div>
+              <div class="ds">PDF notes for offline study</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ico">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><circle cx="12" cy="12" r="1"></circle></svg>
+            </div>
+            <div>
+              <div class="ttl">NORCET Focused</div>
+              <div class="ds">Built for AIIMS, NORCET &amp; CHO</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ico">
+              <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.9-.9L3 20.5l1.5-4.6A8.4 8.4 0 0 1 3.6 11 8.4 8.4 0 0 1 12 2.6a8.4 8.4 0 0 1 9 8.9z"></path></svg>
+            </div>
+            <div>
+              <div class="ttl">Live Doubt Sessions</div>
+              <div class="ds">Live batches with real-time help</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    var tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s2-kicker", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0.05);
+    var exams = document.querySelectorAll("#s2-strip .exam");
+    for (var i = 0; i < exams.length; i++) {
+      tl.fromTo(exams[i], { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.12 + i * 0.07);
+    }
+    var cards = document.querySelectorAll("#s2-grid .card");
+    for (var c = 0; c < cards.length; c++) {
+      tl.fromTo(cards[c], { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 1.0 + c * 0.27);
+    }
+    window.__timelines["scene2"] = tl;
+  </script>
+</template>

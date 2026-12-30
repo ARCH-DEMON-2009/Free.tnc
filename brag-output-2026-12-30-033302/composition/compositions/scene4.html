@@ -1,0 +1,245 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f1f5f9;
+      font-family: "Inter", "Outfit", sans-serif;
+      color: #182522;
+    }
+    .grid-dots {
+      position: absolute;
+      inset: 0;
+      opacity: 0.5;
+      background-image: radial-gradient(circle at 1px 1px, rgba(32, 91, 76, 0.16) 1px, transparent 0);
+      background-size: 26px 26px;
+    }
+    .stack {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 1680px;
+    }
+    #s4-kicker {
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      color: #205b4c;
+    }
+    #s4-panels {
+      margin-top: 40px;
+      display: flex;
+      gap: 36px;
+      width: 1580px;
+    }
+    .panel {
+      background: #fbfdfe;
+      border: 1px solid #cbd9e2;
+      border-radius: 28px;
+      padding: 42px 46px;
+      box-shadow: 0 36px 80px -44px rgba(11, 44, 66, 0.34);
+      text-align: left;
+    }
+    #s4-analytics {
+      width: 900px;
+    }
+    #s4-board {
+      width: 644px;
+    }
+    .panel h3 {
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 40px;
+      font-weight: 800;
+      color: #182522;
+    }
+    .panel .muted {
+      margin-top: 8px;
+      font-size: 25px;
+      font-weight: 600;
+      color: #546973;
+    }
+    #s4-bars {
+      margin-top: 30px;
+      height: 300px;
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+    }
+    #s4-bars .bar {
+      flex: 1;
+      border-radius: 10px 10px 4px 4px;
+      background: linear-gradient(180deg, #2f6f5d, #205b4c);
+      transform-origin: bottom center;
+    }
+    #s4-bars .bar.last {
+      background: linear-gradient(180deg, #cbE24a, #a8c227);
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 21px 0;
+      border-bottom: 1px solid #e6edf1;
+    }
+    .row:last-of-type {
+      border-bottom: none;
+    }
+    .rank {
+      width: 56px;
+      height: 56px;
+      flex: none;
+      border-radius: 14px;
+      background: #eef2f6;
+      color: #546973;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 27px;
+      font-weight: 900;
+    }
+    .rank.first {
+      background: #c04026;
+      color: #ffffff;
+    }
+    .row .who {
+      font-size: 32px;
+      font-weight: 700;
+      color: #182522;
+    }
+    .row .pts {
+      margin-left: auto;
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 32px;
+      font-weight: 900;
+      color: #205b4c;
+    }
+    #s4-streak {
+      margin-top: 34px;
+      width: 1580px;
+      background: #fbfdfe;
+      border: 1px solid #cbd9e2;
+      border-radius: 26px;
+      padding: 30px 44px;
+      box-shadow: 0 30px 70px -40px rgba(11, 44, 66, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+    #s4-streak .lab {
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: #182522;
+    }
+    #s4-streak .lab span {
+      display: block;
+      margin-top: 4px;
+      font-family: "Inter", "Outfit", sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: #546973;
+    }
+    #s4-days {
+      margin-left: auto;
+      display: flex;
+      gap: 14px;
+    }
+    #s4-days .day {
+      width: 70px;
+      height: 70px;
+      border-radius: 16px;
+      background: #eef2f6;
+      color: #546973;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 27px;
+      font-weight: 800;
+    }
+    #s4-days .day.on {
+      background: #bbd936;
+      color: #182522;
+    }
+  </style>
+  <div id="root" data-composition-id="scene4" data-width="1920" data-height="1080">
+    <div class="grid-dots"></div>
+    <div class="clip" id="s4-clip" data-start="0" data-duration="3.64" data-track-index="2">
+      <div class="stack">
+        <div id="s4-kicker">Practice. Compete. Track.</div>
+        <div id="s4-panels">
+          <div class="panel" id="s4-analytics">
+            <h3>Your analytics</h3>
+            <div class="muted">Mock-test accuracy, last seven attempts</div>
+            <div id="s4-bars">
+              <div class="bar" style="height: 42%"></div>
+              <div class="bar" style="height: 58%"></div>
+              <div class="bar" style="height: 50%"></div>
+              <div class="bar" style="height: 72%"></div>
+              <div class="bar" style="height: 66%"></div>
+              <div class="bar" style="height: 86%"></div>
+              <div class="bar last" style="height: 94%"></div>
+            </div>
+          </div>
+          <div class="panel" id="s4-board">
+            <h3>Leaderboard</h3>
+            <div class="muted">NORCET mock test — all India</div>
+            <div class="row">
+              <div class="rank first">1</div>
+              <div class="who">Priya M.</div>
+              <div class="pts">9,820</div>
+            </div>
+            <div class="row">
+              <div class="rank">2</div>
+              <div class="who">Rahul K.</div>
+              <div class="pts">9,540</div>
+            </div>
+            <div class="row">
+              <div class="rank">3</div>
+              <div class="who">Ananya S.</div>
+              <div class="pts">9,210</div>
+            </div>
+          </div>
+        </div>
+        <div id="s4-streak">
+          <div class="lab">Weekly streak<span>Keep it alive</span></div>
+          <div id="s4-days">
+            <div class="day on">M</div>
+            <div class="day on">T</div>
+            <div class="day on">W</div>
+            <div class="day on">T</div>
+            <div class="day on">F</div>
+            <div class="day">S</div>
+            <div class="day">S</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    var tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s4-kicker", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0.04);
+    tl.fromTo("#s4-analytics", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 0.05);
+    tl.fromTo("#s4-board", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 0.22);
+    var bars = document.querySelectorAll("#s4-bars .bar");
+    for (var b = 0; b < bars.length; b++) {
+      tl.fromTo(bars[b], { scaleY: 0.04, opacity: 0.4 }, { scaleY: 1, opacity: 1, duration: 0.55, ease: "expo.out" }, 0.38 + b * 0.09);
+    }
+    var rows = document.querySelectorAll("#s4-board .row");
+    for (var r = 0; r < rows.length; r++) {
+      tl.fromTo(rows[r], { opacity: 0, x: 46 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, 1.46 + r * 0.45);
+    }
+    tl.fromTo("#s4-streak", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 1.55);
+    var days = document.querySelectorAll("#s4-days .day");
+    for (var d = 0; d < days.length; d++) {
+      tl.fromTo(days[d], { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.32, ease: "back.out(1.6)" }, 1.7 + d * 0.09);
+    }
+    window.__timelines["scene4"] = tl;
+  </script>
+</template>

@@ -1,0 +1,1044 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 7,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "studio_missing_editable_id",
+        "severity": "warning",
+        "message": "<div data-start=\"0\" data-track-index=\"2\"> has no id, so Studio cannot use a stable edit target for its timeline and canvas controls.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/project/brag-output-2026-12-30-033302/composition/compositions/scene1.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add a stable, human-readable id such as id=\"hero-title\" or id=\"scene-1-card\" to every timeline-visible element you want agents or Studio to edit."
+      },
+      {
+        "code": "overlapping_gsap_tweens",
+        "severity": "warning",
+        "message": "GSAP tweens overlap on \"#s1-glow\" for opacity between 0.00s and 0.03s.",
+        "selector": "#s1-glow",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/project/brag-output-2026-12-30-033302/composition/compositions/scene1.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten the earlier tween, move the later tween, or add `overwrite: \"auto\"`."
+      },
+      {
+        "code": "studio_missing_editable_id",
+        "severity": "warning",
+        "message": "<div data-start=\"0\" data-track-index=\"2\"> has no id, so Studio cannot use a stable edit target for its timeline and canvas controls.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/project/brag-output-2026-12-30-033302/composition/compositions/scene2.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add a stable, human-readable id such as id=\"hero-title\" or id=\"scene-1-card\" to every timeline-visible element you want agents or Studio to edit."
+      },
+      {
+        "code": "studio_missing_editable_id",
+        "severity": "warning",
+        "message": "<div data-start=\"0\" data-track-index=\"2\"> has no id, so Studio cannot use a stable edit target for its timeline and canvas controls.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/project/brag-output-2026-12-30-033302/composition/compositions/scene3.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add a stable, human-readable id such as id=\"hero-title\" or id=\"scene-1-card\" to every timeline-visible element you want agents or Studio to edit."
+      },
+      {
+        "code": "studio_missing_editable_id",
+        "severity": "warning",
+        "message": "<div data-start=\"0\" data-track-index=\"2\"> has no id, so Studio cannot use a stable edit target for its timeline and canvas controls.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/project/brag-output-2026-12-30-033302/composition/compositions/scene4.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add a stable, human-readable id such as id=\"hero-title\" or id=\"scene-1-card\" to every timeline-visible element you want agents or Studio to edit."
+      },
+      {
+        "code": "studio_missing_editable_id",
+        "severity": "warning",
+        "message": "<div data-start=\"0\" data-track-index=\"2\"> has no id, so Studio cannot use a stable edit target for its timeline and canvas controls.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/project/brag-output-2026-12-30-033302/composition/compositions/scene5.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add a stable, human-readable id such as id=\"hero-title\" or id=\"scene-1-card\" to every timeline-visible element you want agents or Studio to edit."
+      },
+      {
+        "code": "studio_missing_editable_id",
+        "severity": "warning",
+        "message": "<div data-start=\"0\" data-track-index=\"2\"> has no id, so Studio cannot use a stable edit target for its timeline and canvas controls.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/project/brag-output-2026-12-30-033302/composition/compositions/scene6.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add a stable, human-readable id such as id=\"hero-title\" or id=\"scene-1-card\" to every timeline-visible element you want agents or Studio to edit."
+      }
+    ],
+    "filesScanned": 7
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 10,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-strip\" is 0.05s but its slot (data-duration) is 0.50s — the slot is shortened to the media length when rendered. Set data-duration to ~0.05s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.4",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-card-1\" is 0.11s but its slot (data-duration) is 0.60s — the slot is shortened to the media length when rendered. Set data-duration to ~0.11s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.4",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-card-4\" is 0.19s but its slot (data-duration) is 0.60s — the slot is shortened to the media length when rendered. Set data-duration to ~0.19s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.4",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-stats\" is 0.18s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.18s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.4",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-rank-1\" is 0.23s but its slot (data-duration) is 0.50s — the slot is shortened to the media length when rendered. Set data-duration to ~0.23s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.4",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-rank-3\" is 0.23s but its slot (data-duration) is 0.50s — the slot is shortened to the media length when rendered. Set data-duration to ~0.23s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.4",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-card-in\" is 0.11s but its slot (data-duration) is 0.60s — the slot is shortened to the media length when rendered. Set data-duration to ~0.11s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.4",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-copy\" is 0.01s but its slot (data-duration) is 0.40s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.4",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-notify\" is 0.55s but its slot (data-duration) is 0.70s — the slot is shortened to the media length when rendered. Set data-duration to ~0.55s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.4",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-domain\" is 0.66s but its slot (data-duration) is 1.60s — the slot is shortened to the media length when rendered. Set data-duration to ~0.66s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20.4",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 20.4,
+    "samples": [
+      1.133,
+      3.4,
+      5.667,
+      7.933,
+      10.2,
+      12.467,
+      14.733,
+      17,
+      19.267,
+      20.367
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.133,
+      5.667,
+      10.2,
+      14.733,
+      19.267
+    ],
+    "checked": 29,
+    "passed": 29
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 10,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 7 text elements stay under it for 0.5 s or more, all at about 26 px (e.g. \"NORCET\"): set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "NORCET",
+        "selector": "div.exam.hot",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene2.html",
+        "bbox": {
+          "x": 197.81,
+          "y": 378.67,
+          "width": 106.64,
+          "height": 33
+        },
+        "time": 3.234,
+        "times": [
+          3.234,
+          3.359,
+          3.359,
+          3.483,
+          3.483,
+          3.607,
+          3.607
+        ],
+        "fontPx": 26,
+        "floorPx": 28,
+        "seconds": 4.229,
+        "elements": [
+          {
+            "selector": "div.exam.hot",
+            "text": "NORCET",
+            "fontPx": 26,
+            "time": 3.234,
+            "seconds": 4.229,
+            "sourceFile": "compositions/scene2.html"
+          },
+          {
+            "selector": "#s2-strip > div:nth-of-type(2)",
+            "text": "AIIMS Nursing",
+            "fontPx": 26,
+            "time": 3.359,
+            "seconds": 4.104,
+            "sourceFile": "compositions/scene2.html"
+          },
+          {
+            "selector": "#s2-strip > div:nth-of-type(3)",
+            "text": "ESIC Nursing",
+            "fontPx": 26,
+            "time": 3.359,
+            "seconds": 4.104,
+            "sourceFile": "compositions/scene2.html"
+          },
+          {
+            "selector": "#s2-strip > div:nth-of-type(4)",
+            "text": "CHO (Community Health)",
+            "fontPx": 26,
+            "time": 3.483,
+            "seconds": 3.98,
+            "sourceFile": "compositions/scene2.html"
+          },
+          {
+            "selector": "#s2-strip > div:nth-of-type(5)",
+            "text": "DSSSB",
+            "fontPx": 26,
+            "time": 3.483,
+            "seconds": 3.98,
+            "sourceFile": "compositions/scene2.html"
+          },
+          {
+            "selector": "#s2-strip > div:nth-of-type(6)",
+            "text": "RUHS",
+            "fontPx": 26,
+            "time": 3.607,
+            "seconds": 3.856,
+            "sourceFile": "compositions/scene2.html"
+          },
+          {
+            "selector": "#s2-strip > div:nth-of-type(7)",
+            "text": "State Nursing Exams",
+            "fontPx": 26,
+            "time": 3.607,
+            "seconds": 3.856,
+            "sourceFile": "compositions/scene2.html"
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 6 text elements in 2 files stay under it for 0.5 s or more, all at about 25 px (e.g. \"Expert faculty, full syllabus\" in compositions/scene2.html): set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Expert faculty, full syllabus",
+        "selector": "#s2-grid > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene2.html",
+        "bbox": {
+          "x": 322,
+          "y": 561.61,
+          "width": 322.63,
+          "height": 30
+        },
+        "time": 4.105,
+        "times": [
+          4.105,
+          4.354,
+          4.602,
+          4.976,
+          14.056,
+          14.554
+        ],
+        "fontPx": 25,
+        "floorPx": 28,
+        "seconds": 3.358,
+        "elements": [
+          {
+            "selector": "#s2-grid > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Expert faculty, full syllabus",
+            "fontPx": 25,
+            "time": 4.105,
+            "seconds": 3.358,
+            "sourceFile": "compositions/scene2.html"
+          },
+          {
+            "selector": "#s2-grid > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "PDF notes for offline study",
+            "fontPx": 25,
+            "time": 4.354,
+            "seconds": 3.109,
+            "sourceFile": "compositions/scene2.html"
+          },
+          {
+            "selector": "#s2-grid > div:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Built for AIIMS, NORCET & CHO",
+            "fontPx": 25,
+            "time": 4.602,
+            "seconds": 2.861,
+            "sourceFile": "compositions/scene2.html"
+          },
+          {
+            "selector": "#s2-grid > div:nth-of-type(4) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Live batches with real-time help",
+            "fontPx": 25,
+            "time": 4.976,
+            "seconds": 2.487,
+            "sourceFile": "compositions/scene2.html"
+          },
+          {
+            "selector": "#s5-ds",
+            "text": "They buy premium, you get 1 week ads-free premium.",
+            "fontPx": 25,
+            "time": 14.056,
+            "seconds": 3.483,
+            "sourceFile": "compositions/scene5.html"
+          },
+          {
+            "selector": "#s5-copy",
+            "text": "Copy link",
+            "fontPx": 25.43,
+            "time": 14.554,
+            "seconds": 2.985,
+            "sourceFile": "compositions/scene5.html"
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 6 text elements in 3 files stay under it for 0.5 s or more, all at about 23 px (e.g. \"Students Enrolled\" in compositions/scene3.html): set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Students Enrolled",
+        "selector": "#s3-card > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene3.html",
+        "bbox": {
+          "x": 254.05,
+          "y": 635.34,
+          "width": 314.4,
+          "height": 28
+        },
+        "time": 8.085,
+        "times": [
+          8.085,
+          8.085,
+          8.21,
+          8.334,
+          11.817,
+          15.798
+        ],
+        "fontPx": 23,
+        "floorPx": 28,
+        "seconds": 1.99,
+        "elements": [
+          {
+            "selector": "#s3-card > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Students Enrolled",
+            "fontPx": 23,
+            "time": 8.085,
+            "seconds": 1.99,
+            "sourceFile": "compositions/scene3.html"
+          },
+          {
+            "selector": "#s3-card > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Courses",
+            "fontPx": 23,
+            "time": 8.085,
+            "seconds": 1.99,
+            "sourceFile": "compositions/scene3.html"
+          },
+          {
+            "selector": "#s3-card > div:nth-of-type(3) > div:nth-of-type(2)",
+            "text": "Video Lectures",
+            "fontPx": 23,
+            "time": 8.21,
+            "seconds": 1.865,
+            "sourceFile": "compositions/scene3.html"
+          },
+          {
+            "selector": "#s3-card > div:nth-of-type(4) > div:nth-of-type(2)",
+            "text": "Mock Tests",
+            "fontPx": 23,
+            "time": 8.334,
+            "seconds": 1.741,
+            "sourceFile": "compositions/scene3.html"
+          },
+          {
+            "selector": "div.body",
+            "text": "Live class at 8:00 PM.",
+            "fontPx": 23,
+            "time": 15.798,
+            "seconds": 1.741,
+            "sourceFile": "compositions/scene5.html"
+          },
+          {
+            "selector": "#s4-days > div:nth-of-type(1)",
+            "text": "M",
+            "fontPx": 23.36,
+            "time": 11.817,
+            "seconds": 1.866,
+            "sourceFile": "compositions/scene4.html"
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 2 text elements in 2 files stay under it for 0.5 s or more, all at about 20 px (e.g. \"Keep it alive\" in compositions/scene4.html): set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Keep it alive",
+        "selector": "div.lab > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene4.html",
+        "bbox": {
+          "x": 211,
+          "y": 811.28,
+          "width": 116.94,
+          "height": 24
+        },
+        "time": 11.693,
+        "times": [
+          11.693,
+          15.798
+        ],
+        "fontPx": 20,
+        "floorPx": 28,
+        "seconds": 1.99,
+        "elements": [
+          {
+            "selector": "div.lab > span:nth-of-type(1)",
+            "text": "Keep it alive",
+            "fontPx": 20,
+            "time": 11.693,
+            "seconds": 1.99,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "div.when",
+            "text": "now",
+            "fontPx": 20,
+            "time": 15.798,
+            "seconds": 1.741,
+            "sourceFile": "compositions/scene5.html"
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"W\" renders at 21 px for 1.74 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "W",
+        "selector": "#s4-days > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene4.html",
+        "bbox": {
+          "x": 1363.28,
+          "y": 784.81,
+          "width": 21.43,
+          "height": 26.46
+        },
+        "time": 11.941,
+        "times": [
+          11.941
+        ],
+        "fontPx": 21.17,
+        "floorPx": 28,
+        "seconds": 1.742,
+        "elements": [
+          {
+            "selector": "#s4-days > div:nth-of-type(3)",
+            "text": "W",
+            "fontPx": 21.17,
+            "time": 11.941,
+            "seconds": 1.742,
+            "sourceFile": "compositions/scene4.html"
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 6 text elements stay under it for 0.5 s or more, all at about 24 px (e.g. \"F\"): set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "F",
+        "selector": "#s4-days > div:nth-of-type(5)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene4.html",
+        "bbox": {
+          "x": 1518.89,
+          "y": 783.27,
+          "width": 14.2,
+          "height": 29.46
+        },
+        "time": 12.19,
+        "times": [
+          11.568,
+          11.941,
+          12.066,
+          12.19,
+          12.315,
+          12.439
+        ],
+        "fontPx": 23.57,
+        "floorPx": 28,
+        "seconds": 1.493,
+        "elements": [
+          {
+            "selector": "#s4-days > div:nth-of-type(5)",
+            "text": "F",
+            "fontPx": 23.57,
+            "time": 12.19,
+            "seconds": 1.493,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "div.rank.first",
+            "text": "1",
+            "fontPx": 24,
+            "time": 11.568,
+            "seconds": 2.115,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-days > div:nth-of-type(2)",
+            "text": "T",
+            "fontPx": 24,
+            "time": 11.941,
+            "seconds": 1.742,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-board > div:nth-of-type(3) > div:nth-of-type(1)",
+            "text": "2",
+            "fontPx": 24,
+            "time": 12.066,
+            "seconds": 1.617,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-days > div:nth-of-type(6)",
+            "text": "S",
+            "fontPx": 24,
+            "time": 12.315,
+            "seconds": 1.368,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-board > div:nth-of-type(4) > div:nth-of-type(1)",
+            "text": "3",
+            "fontPx": 24,
+            "time": 12.439,
+            "seconds": 1.244,
+            "sourceFile": "compositions/scene4.html"
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 4 text elements stay under it for 0.5 s or more, all at about 22 px (e.g. \"S\"): set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "S",
+        "selector": "#s4-days > div:nth-of-type(7)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene4.html",
+        "bbox": {
+          "x": 1671.57,
+          "y": 784.52,
+          "width": 12.86,
+          "height": 26.96
+        },
+        "time": 12.315,
+        "times": [
+          10.2,
+          10.324,
+          12.066,
+          12.315
+        ],
+        "fontPx": 21.56,
+        "floorPx": 28,
+        "seconds": 1.368,
+        "elements": [
+          {
+            "selector": "#s4-days > div:nth-of-type(7)",
+            "text": "S",
+            "fontPx": 21.56,
+            "time": 12.315,
+            "seconds": 1.368,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-days > div:nth-of-type(4)",
+            "text": "T",
+            "fontPx": 21.75,
+            "time": 12.066,
+            "seconds": 1.617,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-analytics > div:nth-of-type(1)",
+            "text": "Mock-test accuracy, last seven attempts",
+            "fontPx": 22,
+            "time": 10.2,
+            "seconds": 3.483,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-board > div:nth-of-type(1)",
+            "text": "NORCET mock test — all India",
+            "fontPx": 22,
+            "time": 10.324,
+            "seconds": 3.359,
+            "sourceFile": "compositions/scene4.html"
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Study. Practice. Get rewarded.\" (4 words) is on screen 1.83 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends, or, if it is a caption timed to speech, put data-track-kind=\"captions\" on its clip or host so this check skips it; see references/motion.md.",
+        "text": "Study. Practice. Get rewarded.",
+        "selector": "#s6-line",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene6.html",
+        "bbox": {
+          "x": 628.97,
+          "y": 557.65,
+          "width": 662.05,
+          "height": 58
+        },
+        "time": 18.573,
+        "words": 4,
+        "seconds": 1.831,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 18.285,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.41,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.534,
+            "opacity": 0.19,
+            "heightPx": 58
+          },
+          {
+            "time": 18.659,
+            "opacity": 0.83,
+            "heightPx": 58
+          },
+          {
+            "time": 18.783,
+            "opacity": 0.99,
+            "heightPx": 58
+          },
+          {
+            "time": 18.907,
+            "opacity": 1,
+            "heightPx": 58
+          },
+          {
+            "time": 19.032,
+            "opacity": 1,
+            "heightPx": 58
+          },
+          {
+            "time": 19.902,
+            "opacity": 1,
+            "heightPx": 58
+          },
+          {
+            "time": 20.027,
+            "opacity": 1,
+            "heightPx": 58
+          },
+          {
+            "time": 20.151,
+            "opacity": 1,
+            "heightPx": 58
+          },
+          {
+            "time": 20.276,
+            "opacity": 1,
+            "heightPx": 58
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Start learning →\" (2 words) is on screen 1.40 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends, or, if it is a caption timed to speech, put data-track-kind=\"captions\" on its clip or host so this check skips it; see references/motion.md.",
+        "text": "Start learning →",
+        "selector": "#s6-cta",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene6.html",
+        "bbox": {
+          "x": 829.02,
+          "y": 686.13,
+          "width": 261.95000000000005,
+          "height": 44.39999999999998
+        },
+        "time": 19.001,
+        "words": 2,
+        "seconds": 1.403,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 18.659,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.783,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.907,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.032,
+            "opacity": 0.67,
+            "heightPx": 44
+          },
+          {
+            "time": 19.156,
+            "opacity": 0.96,
+            "heightPx": 45
+          },
+          {
+            "time": 19.28,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 19.405,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 19.902,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 20.027,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 20.151,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 20.276,
+            "opacity": 1,
+            "heightPx": 45
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.12400000000000055,
+    "samples": 164
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

@@ -1,0 +1,597 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "overlapping_gsap_tweens",
+        "severity": "warning",
+        "message": "GSAP tweens overlap on \"#s1-glow\" for opacity between 0.00s and 0.03s.",
+        "selector": "#s1-glow",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/project/brag-output-2026-12-30-033302/composition/compositions/scene1.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten the earlier tween, move the later tween, or add `overwrite: \"auto\"`."
+      }
+    ],
+    "filesScanned": 7
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 20.4,
+    "samples": [
+      1.133,
+      3.4,
+      5.667,
+      7.933,
+      10.2,
+      12.467,
+      14.733,
+      17,
+      19.267,
+      20.367
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.133,
+      5.667,
+      10.2,
+      14.733,
+      19.267
+    ],
+    "checked": 29,
+    "passed": 29
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 9,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 6 text elements in 3 files stay under it for 0.5 s or more, all at about 26 px (e.g. \"Students Enrolled\" in compositions/scene3.html): set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Students Enrolled",
+        "selector": "#s3-card > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene3.html",
+        "bbox": {
+          "x": 304.19,
+          "y": 627.34,
+          "width": 175.12,
+          "height": 62
+        },
+        "time": 8.085,
+        "times": [
+          8.085,
+          8.085,
+          8.21,
+          8.334,
+          12.066,
+          15.798
+        ],
+        "fontPx": 26,
+        "floorPx": 28,
+        "seconds": 1.99,
+        "elements": [
+          {
+            "selector": "#s3-card > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Students Enrolled",
+            "fontPx": 26,
+            "time": 8.085,
+            "seconds": 1.99,
+            "sourceFile": "compositions/scene3.html"
+          },
+          {
+            "selector": "#s3-card > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Courses",
+            "fontPx": 26,
+            "time": 8.085,
+            "seconds": 1.99,
+            "sourceFile": "compositions/scene3.html"
+          },
+          {
+            "selector": "#s3-card > div:nth-of-type(3) > div:nth-of-type(2)",
+            "text": "Video Lectures",
+            "fontPx": 26,
+            "time": 8.21,
+            "seconds": 1.865,
+            "sourceFile": "compositions/scene3.html"
+          },
+          {
+            "selector": "#s3-card > div:nth-of-type(4) > div:nth-of-type(2)",
+            "text": "Mock Tests",
+            "fontPx": 26,
+            "time": 8.334,
+            "seconds": 1.741,
+            "sourceFile": "compositions/scene3.html"
+          },
+          {
+            "selector": "div.body",
+            "text": "Live class at 8:00 PM.",
+            "fontPx": 26,
+            "time": 15.798,
+            "seconds": 1.741,
+            "sourceFile": "compositions/scene5.html"
+          },
+          {
+            "selector": "#s4-days > div:nth-of-type(1)",
+            "text": "M",
+            "fontPx": 26.28,
+            "time": 12.066,
+            "seconds": 1.617,
+            "sourceFile": "compositions/scene4.html"
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 2 text elements stay under it for 0.5 s or more, all at about 25 px (e.g. \"Mock-test accuracy, last seven attempts\"): set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Mock-test accuracy, last seven attempts",
+        "selector": "#s4-analytics > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene4.html",
+        "bbox": {
+          "x": 217,
+          "y": 349.51,
+          "width": 489.23,
+          "height": 30
+        },
+        "time": 10.2,
+        "times": [
+          10.2,
+          10.324
+        ],
+        "fontPx": 25,
+        "floorPx": 28,
+        "seconds": 3.483,
+        "elements": [
+          {
+            "selector": "#s4-analytics > div:nth-of-type(1)",
+            "text": "Mock-test accuracy, last seven attempts",
+            "fontPx": 25,
+            "time": 10.2,
+            "seconds": 3.483,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-board > div:nth-of-type(1)",
+            "text": "NORCET mock test — all India",
+            "fontPx": 25,
+            "time": 10.324,
+            "seconds": 3.359,
+            "sourceFile": "compositions/scene4.html"
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"Keep it alive\" renders at 22 px for 1.99 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Keep it alive",
+        "selector": "div.lab > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene4.html",
+        "bbox": {
+          "x": 215,
+          "y": 862.28,
+          "width": 128.63,
+          "height": 26
+        },
+        "time": 11.693,
+        "times": [
+          11.693
+        ],
+        "fontPx": 22,
+        "floorPx": 28,
+        "seconds": 1.99,
+        "elements": [
+          {
+            "selector": "div.lab > span:nth-of-type(1)",
+            "text": "Keep it alive",
+            "fontPx": 22,
+            "time": 11.693,
+            "seconds": 1.99,
+            "sourceFile": "compositions/scene4.html"
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 3 text elements stay under it for 0.5 s or more, all at about 24 px (e.g. \"W\"): set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "W",
+        "selector": "#s4-days > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene4.html",
+        "bbox": {
+          "x": 1321.94,
+          "y": 831.55,
+          "width": 24.1,
+          "height": 29.99
+        },
+        "time": 12.19,
+        "times": [
+          12.19,
+          12.315,
+          12.563
+        ],
+        "fontPx": 23.81,
+        "floorPx": 28,
+        "seconds": 1.493,
+        "elements": [
+          {
+            "selector": "#s4-days > div:nth-of-type(3)",
+            "text": "W",
+            "fontPx": 23.81,
+            "time": 12.19,
+            "seconds": 1.493,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-days > div:nth-of-type(7)",
+            "text": "S",
+            "fontPx": 24.26,
+            "time": 12.563,
+            "seconds": 1.12,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-days > div:nth-of-type(4)",
+            "text": "T",
+            "fontPx": 24.47,
+            "time": 12.315,
+            "seconds": 1.368,
+            "sourceFile": "compositions/scene4.html"
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 6 text elements stay under it for 0.5 s or more, all at about 27 px (e.g. \"F\"): set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "F",
+        "selector": "#s4-days > div:nth-of-type(5)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene4.html",
+        "bbox": {
+          "x": 1494,
+          "y": 829.8,
+          "width": 15.98,
+          "height": 33.4
+        },
+        "time": 12.19,
+        "times": [
+          11.568,
+          11.941,
+          12.066,
+          12.19,
+          12.439,
+          12.439
+        ],
+        "fontPx": 26.52,
+        "floorPx": 28,
+        "seconds": 1.493,
+        "elements": [
+          {
+            "selector": "#s4-days > div:nth-of-type(5)",
+            "text": "F",
+            "fontPx": 26.52,
+            "time": 12.19,
+            "seconds": 1.493,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "div.rank.first",
+            "text": "1",
+            "fontPx": 27,
+            "time": 11.568,
+            "seconds": 2.115,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-days > div:nth-of-type(2)",
+            "text": "T",
+            "fontPx": 27,
+            "time": 11.941,
+            "seconds": 1.742,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-board > div:nth-of-type(3) > div:nth-of-type(1)",
+            "text": "2",
+            "fontPx": 27,
+            "time": 12.066,
+            "seconds": 1.617,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-board > div:nth-of-type(4) > div:nth-of-type(1)",
+            "text": "3",
+            "fontPx": 27,
+            "time": 12.439,
+            "seconds": 1.244,
+            "sourceFile": "compositions/scene4.html"
+          },
+          {
+            "selector": "#s4-days > div:nth-of-type(6)",
+            "text": "S",
+            "fontPx": 27,
+            "time": 12.439,
+            "seconds": 1.244,
+            "sourceFile": "compositions/scene4.html"
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"now\" renders at 20 px for 1.74 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "now",
+        "selector": "div.when",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene5.html",
+        "bbox": {
+          "x": 1794.96,
+          "y": 502.5,
+          "width": 41.45,
+          "height": 24
+        },
+        "time": 15.798,
+        "times": [
+          15.798
+        ],
+        "fontPx": 20,
+        "floorPx": 28,
+        "seconds": 1.741,
+        "elements": [
+          {
+            "selector": "div.when",
+            "text": "now",
+            "fontPx": 20,
+            "time": 15.798,
+            "seconds": 1.741,
+            "sourceFile": "compositions/scene5.html"
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Study. Practice. Get rewarded.\" (4 words) is on screen 1.83 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends, or, if it is a caption timed to speech, put data-track-kind=\"captions\" on its clip or host so this check skips it; see references/motion.md.",
+        "text": "Study. Practice. Get rewarded.",
+        "selector": "#s6-line",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene6.html",
+        "bbox": {
+          "x": 628.97,
+          "y": 557.65,
+          "width": 662.05,
+          "height": 58
+        },
+        "time": 18.573,
+        "words": 4,
+        "seconds": 1.831,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 18.285,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.41,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.534,
+            "opacity": 0.19,
+            "heightPx": 58
+          },
+          {
+            "time": 18.659,
+            "opacity": 0.83,
+            "heightPx": 58
+          },
+          {
+            "time": 18.783,
+            "opacity": 0.99,
+            "heightPx": 58
+          },
+          {
+            "time": 18.907,
+            "opacity": 1,
+            "heightPx": 58
+          },
+          {
+            "time": 19.032,
+            "opacity": 1,
+            "heightPx": 58
+          },
+          {
+            "time": 19.902,
+            "opacity": 1,
+            "heightPx": 58
+          },
+          {
+            "time": 20.027,
+            "opacity": 1,
+            "heightPx": 58
+          },
+          {
+            "time": 20.151,
+            "opacity": 1,
+            "heightPx": 58
+          },
+          {
+            "time": 20.276,
+            "opacity": 1,
+            "heightPx": 58
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Start learning →\" (2 words) is on screen 1.40 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends, or, if it is a caption timed to speech, put data-track-kind=\"captions\" on its clip or host so this check skips it; see references/motion.md.",
+        "text": "Start learning →",
+        "selector": "#s6-cta",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene6.html",
+        "bbox": {
+          "x": 829.02,
+          "y": 686.13,
+          "width": 261.95000000000005,
+          "height": 44.39999999999998
+        },
+        "time": 19.001,
+        "words": 2,
+        "seconds": 1.403,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 18.659,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.783,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.907,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.032,
+            "opacity": 0.67,
+            "heightPx": 44
+          },
+          {
+            "time": 19.156,
+            "opacity": 0.96,
+            "heightPx": 45
+          },
+          {
+            "time": 19.28,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 19.405,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 19.902,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 20.027,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 20.151,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 20.276,
+            "opacity": 1,
+            "heightPx": 45
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.12400000000000055,
+    "samples": 164
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}
