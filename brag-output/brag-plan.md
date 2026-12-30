@@ -1,54 +1,49 @@
-# brag-plan.md — TNC Nursing launch video
+# brag-plan.md — TNC Nursing full-platform video
 
 ## Input
 Project: TNC Nursing (this repo) — nursing exam-prep platform on https://tncc.sunlo.xyz
-Focus for this cut: the newly added **referral program** + **web push notifications**, and the **new domain**.
+Focus for this cut: the **full site and every major feature** — hero, stats, courses, video lectures, e-notes, mock tests, leaderboard/streaks, analytics, referral program, push notifications, and premium.
 
 ## One sentence
-TNC Nursing is a focused exam-prep platform where nurses watch video classes, take quizzes, track streaks, and now invite friends to unlock extra free premium time.
+TNC Nursing is India's all-in-one nursing exam-prep platform: 90+ courses, 59,000+ video lectures, 6,700+ mock tests, leaderboards, streaks, referrals and push reminders — all at tncc.sunlo.xyz.
 
 ## Audience / value
-Nursing students preparing for exams who want structured video content and a reason to bring their study group along.
+Nursing aspirants preparing for NORCET, AIIMS, ESIC, CHO, DSSSB, RUHS and state exams who want structured study, daily practice and a reason to bring their study group along.
 
-## What sets it apart
-Every referral that upgrades earns the inviter a **whole extra week of premium** — automatically extended, no codes to chase.
-
-## The hook (first 2s)
-Beat 1: a referral code flips into "+1 week premium" with a satisfying tick. No logo first — the reward lands before the product name.
+## The hook (first 3s)
+"Make your next attempt count." lands over the brand gradient — the promise of the platform first, then the feature tour.
 
 ## Tone
-`default` — punchy, playful, clean. Music ~120 BPM, every cut on the beat.
+`default` — confident, clean, energetic. Music 120 BPM, cuts on the beat.
 
 ## Visual identity (from the repo)
-- Brand gradient `tnc-brand-gradient` (deep blue → indigo), amber accent `tnc-amber-gradient`
-- Cards: white, 2xl radius, soft shadow, slate text
-- Type: heavy black headings, slate-950; emerald for success states
-- Reads as: clean study app, not corporate SaaS
+- Brand gradient (deep blue → indigo), amber accent, emerald success
+- Cards: white, large radius, soft shadow, slate text
+- Type: heavy black headings; gradient text for hero
 
-## Storyboard (20s, 30fps = 600 frames)
+## Storyboard (30s, 30fps = 900 frames)
 
 | # | Time | Scene | On screen | Motion |
 |---|---|---|---|---|
-| 1 | 0.0–2.5s | Hook | “Refer a friend.” → code chip morphs to “+1 week premium ✓” | chip flips, emerald tick pops |
-| 2 | 2.5–6.0s | Reveal | TNC Nursing wordmark + “Exam prep that rewards your study group” on brand gradient | wordmark scales in, tagline wipes |
-| 3 | 6.0–10.0s | Highlight 1 — Referral | Reference the real `/referral` UI: code field, “Copy link”, stats cards (Referred / Rewards earned / Pending) | code types in, copy toast “Copied!”, counters tick up |
-| 4 | 10.0–14.0s | Highlight 2 — Push alerts | Simulated phone notification: “New batch alert” / “Exam reminder” sliding in over app | bell pulse, notification slides + settles |
-| 5 | 14.0–17.0s | Reward proof | “They upgrade → you get 1 week premium” with premium-extend badge | badge stamps, expiry date extends |
-| 6 | 17.0–20.0s | Punchline / outro | New home: `tncc.sunlo.xyz` + “Study. Share. Get rewarded.” CTA button | URL underline sweep, CTA press |
+| 1 | 0.0–3.0s | Hero | Brand pill, “Make your next attempt count.”, subline | pill drops, headline scales in, subline rises |
+| 2 | 3.0–7.0s | Stats | 1,50,000+ Students · 90+ Courses · 59,000+ Video Lectures · 6,700+ Mock Tests | four cards stagger in, numbers count up |
+| 3 | 7.0–11.0s | Courses | NORCET · AIIMS · ESIC · CHO · DSSSB · RUHS · State Exams chips | chips pop in one by one |
+| 4 | 11.0–15.0s | Features | HD Video Lectures · Digital Notes · NORCET Focused · Live Doubt Sessions | 2×2 feature cards slide up |
+| 5 | 15.0–19.0s | Practice | Analytics bar chart + leaderboard + weekly streak calendar | panels slide in, bars grow, streak days fill |
+| 6 | 19.0–23.0s | Referral | Referral code field, copy link, “+1 week premium & ads-free study” reward | code types in, button press, reward banner pops |
+| 7 | 23.0–26.0s | Push alerts | Bell + “New batch alert” / “Exam reminder” notifications | bell rings, notifications slide in |
+| 8 | 26.0–30.0s | Outro | `tncc.sunlo.xyz`, “Study. Practice. Get rewarded.”, premium badge, CTA | underline sweep, premium badge + CTA stamp |
 
-Durations sum to 20.0s. Cuts at 2.5 / 6 / 10 / 14 / 17 on the 120 BPM grid.
+Durations sum to 30.0s. Cuts at 3 / 7 / 11 / 15 / 19 / 23 / 26 on the 120 BPM grid.
 
 ## Music
-One piece at 120 BPM: soft kick + hats, warm bass, a light pluck melody, and a single tick/whoosh on each cut in the same key. Effects blended under music, nothing spiky.
-
-## Readability
-Each headline held settled ≥0.3s per word from fully-on-screen before any cut.
+One piece at 120 BPM: kick + hats, warm bass, light pluck melody, tick/whoosh on every cut, fade in/out.
 
 ## Share caption
-> TNC Nursing now rewards your study group — refer a friend, and when they upgrade you get a whole extra week of premium. Plus get exam reminders and new-batch alerts straight on your phone. tncc.sunlo.xyz
+> TNC Nursing is the all-in-one prep platform for nursing exams: 90+ courses, 59,000+ video lectures, 6,700+ mock tests, analytics, leaderboards, streaks, a referral program and push reminders — all at tncc.sunlo.xyz.
 
-## Build notes for whoever renders
-- Reuse the repo's real styles (`tnc-brand-gradient`, `tnc-amber-gradient`, card classes) and the `/referral` + `/notifications` page markup; do not invent claims.
-- Use placeholder referred-user rows only; never real user data.
-- Capture with a headless browser at 1920×1080 (or 1080×1920 for vertical); compose in-browser per frame as a pure function of time; render with ffmpeg, poster as frame 0.
+## Build notes
+- Source copy from the real HomePage (`artifacts/tnc-web/src/pages/home.tsx`); no invented claims.
+- Placeholder names/scores only; never real user data.
+- 1920×1080 headless-browser capture, per-frame pure function of time, ffmpeg H.264 + AAC, poster `brag.jpg`.
 - Deliver: `brag.mp4`, `brag.jpg`, `share-copy.txt`.

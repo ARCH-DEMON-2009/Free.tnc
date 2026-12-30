@@ -4,14 +4,12 @@
 <meta charset="utf-8" />
 <style>
   :root {
+    --brand: #2546b0;
     --blue: #1e3a8a;
     --indigo: #312e81;
-    --brand: #2546b0;
     --amber: #f59e0b;
     --emerald: #059669;
     --emerald-l: #34d399;
-    --slate-50: #f8fafc;
-    --slate-200: #e2e8f0;
     --slate-400: #94a3b8;
     --slate-500: #64748b;
     --slate-900: #0f172a;
@@ -21,155 +19,109 @@
   html, body { width: 1920px; height: 1080px; overflow: hidden; background: #060b18; }
   body {
     font-family: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-    color: #fff;
-    -webkit-font-smoothing: antialiased;
+    color: #fff; -webkit-font-smoothing: antialiased;
   }
   #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
-
-  /* Background */
   .bg {
     position: absolute; inset: 0;
     background:
-      radial-gradient(1200px 700px at 15% 10%, rgba(59,91,219,.55), transparent 60%),
-      radial-gradient(1100px 800px at 88% 90%, rgba(49,46,129,.75), transparent 60%),
+      radial-gradient(1200px 700px at 15% 8%, rgba(59,91,219,.55), transparent 60%),
+      radial-gradient(1100px 800px at 90% 92%, rgba(49,46,129,.75), transparent 60%),
       linear-gradient(135deg, #0a1330 0%, #0d1b46 45%, #111a3a 100%);
   }
-  .grain {
-    position: absolute; inset: 0; opacity: .05;
-    background-image: radial-gradient(#fff 0.5px, transparent 0.5px);
-    background-size: 4px 4px;
-  }
-  .vignette {
-    position: absolute; inset: 0;
-    box-shadow: inset 0 0 320px 80px rgba(0,0,0,.65);
-  }
+  .grain { position: absolute; inset: 0; opacity: .05; background-image: radial-gradient(#fff .5px, transparent .5px); background-size: 4px 4px; }
+  .vignette { position: absolute; inset: 0; box-shadow: inset 0 0 340px 90px rgba(0,0,0,.62); }
+  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 130px; text-align: center; }
 
-  .scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .kicker { font-size: 28px; font-weight: 800; letter-spacing: 9px; text-transform: uppercase; color: #93b4ff; }
+  .h2 { font-size: 84px; font-weight: 900; letter-spacing: -2px; line-height: 1.06; margin-top: 20px;
+        background: linear-gradient(120deg,#fff 25%, #a9c1ff 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { margin-top: 24px; font-size: 34px; font-weight: 600; color: #c7d2fe; max-width: 1250px; line-height: 1.35; }
 
-  /* Scene 1 — hook */
-  #s1 .hookwrap { text-align: center; }
-  #s1 .line { font-size: 120px; font-weight: 900; letter-spacing: -3px; }
-  #s1 .chip {
-    display: inline-flex; align-items: center; gap: 18px;
-    margin-top: 46px; padding: 26px 44px;
-    background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.18);
-    border-radius: 26px; font-size: 58px; font-weight: 800; letter-spacing: 4px;
-    backdrop-filter: blur(6px);
-  }
-  #s1 .code-txt { color: #dbeafe; }
-  #s1 .arrow { color: var(--amber); }
-  #s1 .reward {
-    display: flex; align-items: center; gap: 20px;
-    padding: 26px 46px; border-radius: 26px;
-    background: linear-gradient(135deg, rgba(5,150,105,.25), rgba(52,211,153,.18));
-    border: 2px solid rgba(52,211,153,.6);
-    font-size: 60px; font-weight: 900; color: #d1fae5;
-    box-shadow: 0 30px 80px -20px rgba(16,185,129,.55);
-  }
-  #s1 .tick {
-    width: 78px; height: 78px; border-radius: 50%;
-    background: var(--emerald); display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 46px; font-weight: 900;
-  }
+  /* Scene 1 — hero */
+  #s1 .brandpill { display: inline-flex; align-items: center; gap: 16px; padding: 16px 30px; border-radius: 999px;
+    background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.16); font-size: 30px; font-weight: 800; letter-spacing: 2px; }
+  #s1 .dot { width: 18px; height: 18px; border-radius: 50%; background: var(--emerald-l); box-shadow: 0 0 22px var(--emerald-l); }
+  #s1 .hero { margin-top: 40px; font-size: 138px; font-weight: 900; letter-spacing: -4px; line-height: 1.02;
+    background: linear-gradient(120deg,#fff 25%, #9db8ff 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #s1 .subline { margin-top: 30px; font-size: 40px; font-weight: 700; color: var(--slate-400); letter-spacing: 1px; }
 
-  /* Scene 2 — reveal */
-  #s2 { flex-direction: column; text-align: center; }
-  #s2 .mark {
-    font-size: 150px; font-weight: 900; letter-spacing: -4px;
-    background: linear-gradient(120deg, #fff 20%, #93b4ff 90%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  #s2 .tag { margin-top: 26px; font-size: 52px; font-weight: 600; color: #c7d2fe; max-width: 1250px; line-height: 1.25; }
-  #s2 .sub { margin-top: 22px; font-size: 30px; font-weight: 600; color: var(--slate-400); letter-spacing: 6px; text-transform: uppercase; }
+  /* Scene 2 — stats */
+  .statgrid { margin-top: 60px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; width: 1560px; }
+  .statcard { border-radius: 30px; padding: 44px 20px; background: rgba(255,255,255,.96); color: var(--slate-900);
+    box-shadow: 0 40px 100px -40px rgba(0,0,0,.7); }
+  .statcard .num { font-size: 78px; font-weight: 900; line-height: 1; letter-spacing: -2px; }
+  .statcard .lab { margin-top: 16px; font-size: 28px; font-weight: 700; color: var(--slate-500); }
+  .statcard:nth-child(1) .num { color: #2546b0; }
+  .statcard:nth-child(2) .num { color: #7c3aed; }
+  .statcard:nth-child(3) .num { color: #059669; }
+  .statcard:nth-child(4) .num { color: #d97706; }
 
-  /* Scene 3 — referral card */
-  .card {
-    width: 1180px; padding: 54px 58px; border-radius: 34px;
-    background: rgba(255,255,255,.97); color: var(--slate-900);
-    box-shadow: 0 50px 120px -30px rgba(0,0,0,.7);
-  }
-  .card h2 { font-size: 46px; font-weight: 900; }
-  .card .desc { margin-top: 12px; font-size: 26px; color: var(--slate-500); line-height: 1.4; }
-  .code-row { margin-top: 34px; display: flex; align-items: center; gap: 20px; }
-  .code-field {
-    flex: 1; font-size: 44px; font-weight: 900; letter-spacing: 6px; color: var(--slate-950);
-    background: #eef2f7; border-radius: 20px; padding: 22px 32px; text-align: center;
-  }
-  .copy-btn {
-    font-size: 26px; font-weight: 800; color: #fff; background: var(--emerald);
-    padding: 26px 34px; border-radius: 20px; white-space: nowrap;
-  }
-  .toast {
-    position: absolute; right: 70px; top: 70px; background: var(--slate-950); color: #fff;
-    font-size: 26px; font-weight: 700; padding: 20px 30px; border-radius: 16px;
-    box-shadow: 0 20px 50px -10px rgba(0,0,0,.6);
-  }
-  .stats { margin-top: 40px; display: flex; gap: 24px; }
-  .stat { flex: 1; text-align: center; border-radius: 22px; padding: 30px 10px; }
-  .stat .num { font-size: 66px; font-weight: 900; line-height: 1; }
-  .stat .lab { margin-top: 12px; font-size: 23px; font-weight: 700; }
-  .stat.a { background: #eef2f7; color: var(--slate-900); }
-  .stat.b { background: #ecfdf5; color: #065f46; }
-  .stat.c { background: #fffbeb; color: #92400e; }
-  .refrow {
-    margin-top: 22px; display: flex; align-items: center; gap: 18px;
-    padding: 18px 24px; border-radius: 20px; background: #f8fafc; border: 1px solid #e2e8f0;
-  }
-  .refava { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg,#3b5bdb,#2546b0); color:#fff; font-weight:900; font-size:24px; display:flex; align-items:center; justify-content:center; flex:none; }
-  .refmeta { min-width: 0; }
-  .refname { font-size: 28px; font-weight: 800; color: var(--slate-900); }
-  .refmail { font-size: 21px; color: var(--slate-500); }
-  .refbadge { margin-left: auto; font-size: 20px; font-weight: 800; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px 16px; border-radius: 999px; }
-  .refplus { font-size: 22px; font-weight: 900; color: var(--emerald); }
+  /* Scene 3 — courses */
+  .chips { margin-top: 64px; display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; max-width: 1450px; }
+  .chip3 { font-size: 44px; font-weight: 900; padding: 30px 46px; border-radius: 24px;
+    background: rgba(255,255,255,.97); color: var(--slate-900); box-shadow: 0 30px 70px -30px rgba(0,0,0,.7); }
+  .chip3.hot { background: linear-gradient(135deg,#2546b0,#3b5bdb); color:#fff; }
 
-  /* Scene 4 — push */
-  #s4 .phone { width: 760px; }
-  #s4 .bell {
-    width: 150px; height: 150px; border-radius: 42px; margin: 0 auto 44px;
-    background: linear-gradient(135deg, #3b5bdb, #2546b0);
-    display: flex; align-items: center; justify-content: center; font-size: 78px;
-    box-shadow: 0 30px 80px -20px rgba(59,91,219,.7);
-  }
-  .notif {
-    display: flex; gap: 22px; align-items: flex-start;
-    background: rgba(255,255,255,.97); color: var(--slate-900);
-    border-radius: 26px; padding: 28px 32px; margin-top: 22px;
-    box-shadow: 0 30px 70px -25px rgba(0,0,0,.6);
-  }
-  .notif .ico { width: 62px; height: 62px; border-radius: 16px; display:flex;align-items:center;justify-content:center; font-size: 32px; flex: none; background:#eef2f7; }
-  .notif .ttl { font-size: 29px; font-weight: 900; }
-  .notif .body { margin-top: 6px; font-size: 24px; color: var(--slate-500); }
-  .notif .when { margin-left: auto; font-size: 20px; color: var(--slate-400); font-weight: 700; }
+  /* Scene 4 — features */
+  .featgrid { margin-top: 56px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; width: 1440px; }
+  .feat { display: flex; gap: 26px; align-items: center; text-align: left; padding: 34px 38px; border-radius: 28px;
+    background: rgba(255,255,255,.96); color: var(--slate-900); box-shadow: 0 34px 80px -34px rgba(0,0,0,.7); }
+  .feat .ico { width: 92px; height: 92px; flex: none; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 46px;
+    background: linear-gradient(135deg,#eef2ff,#dbe4ff); }
+  .feat .ttl { font-size: 40px; font-weight: 900; }
+  .feat .ds { margin-top: 8px; font-size: 26px; color: var(--slate-500); font-weight: 600; }
 
-  /* Scene 5 — reward */
-  #s5 { flex-direction: column; text-align: center; }
-  #s5 .big { font-size: 88px; font-weight: 900; letter-spacing: -2px; line-height: 1.1; }
-  #s5 .big .em { color: var(--emerald-l); }
-  #s5 .badge {
-    margin-top: 50px; display: inline-flex; align-items: center; gap: 22px;
-    background: linear-gradient(135deg, rgba(5,150,105,.25), rgba(52,211,153,.2));
-    border: 2px solid rgba(52,211,153,.6); border-radius: 26px; padding: 28px 48px;
-    font-size: 46px; font-weight: 900; color: #d1fae5;
-    box-shadow: 0 30px 80px -20px rgba(16,185,129,.55);
-  }
-  #s5 .dates { margin-top: 30px; font-size: 32px; font-weight: 700; color: var(--slate-400); }
-  #s5 .dates .new { color: var(--emerald-l); }
+  /* Scene 5 — practice */
+  .dash { margin-top: 46px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 30px; width: 1480px; align-items: stretch; }
+  .panel { background: rgba(255,255,255,.97); color: var(--slate-900); border-radius: 30px; padding: 40px 44px; box-shadow: 0 40px 100px -40px rgba(0,0,0,.75); text-align: left; }
+  .panel h3 { font-size: 36px; font-weight: 900; }
+  .panel .muted { font-size: 24px; color: var(--slate-500); font-weight: 600; margin-top: 8px; }
+  .bars { margin-top: 30px; display: flex; align-items: flex-end; gap: 20px; height: 210px; }
+  .bar { flex: 1; border-radius: 12px 12px 6px 6px; background: linear-gradient(180deg,#3b5bdb,#2546b0); }
+  .lbrow { display: flex; align-items: center; gap: 20px; padding: 18px 0; border-bottom: 1px solid #eef2f7; }
+  .lbrow:last-child { border-bottom: none; }
+  .rank { width: 54px; height: 54px; border-radius: 14px; background: #eef2f7; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 26px; flex: none; }
+  .rank.g { background: linear-gradient(135deg,#fbbf24,#f59e0b); color:#1a1206; }
+  .rank.s { background: #e2e8f0; }
+  .rank.b { background: #fde3c4; }
+  .lbname { font-size: 28px; font-weight: 800; }
+  .lbpts { margin-left: auto; font-size: 28px; font-weight: 900; color: #2546b0; }
+  .streak { margin-top: 26px; display: flex; gap: 12px; }
+  .day { width: 58px; height: 58px; border-radius: 14px; background: #eef2f7; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: #94a3b8; }
+  .day.on { background: linear-gradient(135deg,#10b981,#059669); color: #fff; }
 
-  /* Scene 6 — outro */
-  #s6 { flex-direction: column; text-align: center; }
-  #s6 .domain {
-    font-size: 150px; font-weight: 900; letter-spacing: -3px;
-    background: linear-gradient(120deg,#7aa2ff,#c7d2fe); -webkit-background-clip:text; background-clip:text; color: transparent;
-    position: relative; display: inline-block;
-  }
-  #s6 .uline { height: 10px; border-radius: 6px; background: var(--amber); margin: 8px auto 0; }
-  #s6 .cta2 { margin-top: 48px; font-size: 54px; font-weight: 800; color: #e2e8f0; }
-  #s6 .cta {
-    margin-top: 46px; display: inline-block; background: var(--amber); color: #1a1206;
-    font-size: 40px; font-weight: 900; padding: 30px 70px; border-radius: 24px;
-    box-shadow: 0 30px 80px -20px rgba(245,158,11,.6);
-  }
-  .center { display:flex; align-items:center; justify-content:center; }
+  /* Scene 6 — referral */
+  .rcard { width: 1200px; padding: 52px 56px; border-radius: 34px; background: rgba(255,255,255,.97); color: var(--slate-900);
+    box-shadow: 0 50px 120px -30px rgba(0,0,0,.7); text-align: left; }
+  .rcard h2 { font-size: 48px; font-weight: 900; }
+  .rcard .desc { margin-top: 12px; font-size: 27px; color: var(--slate-500); line-height: 1.4; }
+  .rrow { margin-top: 34px; display: flex; align-items: center; gap: 20px; }
+  .rcode { flex: 1; font-size: 46px; font-weight: 900; letter-spacing: 6px; color: var(--slate-950); background: #eef2f7; border-radius: 20px; padding: 24px 32px; text-align: center; }
+  .rbtn { font-size: 28px; font-weight: 800; color: #fff; background: var(--emerald); padding: 28px 36px; border-radius: 20px; white-space: nowrap; }
+  .rreward { margin-top: 26px; display: flex; align-items: center; gap: 16px; padding: 22px 30px; border-radius: 20px;
+    background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-size: 32px; font-weight: 900; }
+
+  /* Scene 7 — push */
+  #s7 .bell { width: 150px; height: 150px; border-radius: 44px; margin-bottom: 44px; display: flex; align-items: center; justify-content: center; font-size: 78px;
+    background: linear-gradient(135deg,#3b5bdb,#2546b0); box-shadow: 0 30px 80px -20px rgba(59,91,219,.7); }
+  #s7 .phone { width: 860px; }
+  .notif { display: flex; gap: 22px; align-items: flex-start; background: rgba(255,255,255,.97); color: var(--slate-900);
+    border-radius: 26px; padding: 28px 34px; margin-top: 22px; box-shadow: 0 30px 70px -25px rgba(0,0,0,.6); text-align: left; }
+  .notif .ico { width: 62px; height: 62px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; flex: none; background: #eef2f7; }
+  .notif .ttl { font-size: 30px; font-weight: 900; }
+  .notif .body { margin-top: 6px; font-size: 24px; color: var(--slate-500); font-weight: 600; }
+  .notif .when { margin-left: auto; font-size: 21px; color: var(--slate-400); font-weight: 700; }
+
+  /* Scene 8 — outro */
+  #s8 .domain { font-size: 150px; font-weight: 900; letter-spacing: -3px;
+    background: linear-gradient(120deg,#7aa2ff,#c7d2fe); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #s8 .uline { height: 10px; border-radius: 6px; background: var(--amber); margin: 8px auto 0; }
+  #s8 .cta2 { margin-top: 44px; font-size: 50px; font-weight: 800; color: #e2e8f0; }
+  #s8 .premium { margin-top: 34px; display: inline-flex; align-items: center; gap: 16px; padding: 20px 40px; border-radius: 22px;
+    background: linear-gradient(135deg, rgba(245,158,11,.22), rgba(251,191,36,.16)); border: 2px solid rgba(245,158,11,.6);
+    font-size: 38px; font-weight: 900; color: #fde68a; }
+  #s8 .cta { margin-top: 40px; display: inline-block; background: var(--amber); color: #1a1206; font-size: 42px; font-weight: 900; padding: 30px 72px; border-radius: 24px; box-shadow: 0 30px 80px -20px rgba(245,158,11,.6); }
 </style>
 </head>
 <body>
@@ -177,63 +129,110 @@
   <div class="bg"></div>
   <div class="grain"></div>
 
-  <!-- Scene 1 -->
+  <!-- Scene 1 — hero -->
   <section class="scene" id="s1">
-    <div class="hookwrap">
-      <div class="line" id="s1-line">Refer a friend.</div>
-      <div id="s1-morph" style="margin-top:46px; position:relative; height:150px;">
-        <div class="chip" id="s1-chip"><span class="code-txt">TNC&nbsp;·&nbsp;8H2K</span></div>
-        <div class="reward" id="s1-reward" style="position:absolute; left:50%; top:0; transform:translateX(-50%);">
-          <span class="tick">✓</span> +1 week premium
-        </div>
-      </div>
-    </div>
+    <div class="brandpill" id="s1-pill"><span class="dot"></span> TNC NURSING CLASSES</div>
+    <div class="hero" id="s1-hero">Make your next<br/>attempt count.</div>
+    <div class="subline" id="s1-sub">India's all-in-one platform for nursing exam success.</div>
   </section>
 
-  <!-- Scene 2 -->
+  <!-- Scene 2 — stats -->
   <section class="scene" id="s2">
-    <div class="mark" id="s2-mark">TNC Nursing</div>
-    <div class="tag" id="s2-tag">Exam prep that rewards<br/>your study group.</div>
-    <div class="sub" id="s2-sub">Study · Share · Earn</div>
+    <div class="kicker" id="s2-kick">Trusted by aspirants across India</div>
+    <div class="h2" id="s2-h2">Numbers that speak</div>
+    <div class="statgrid">
+      <div class="statcard" id="s2-c1"><div class="num" data-n="150000" data-fmt="in">0</div><div class="lab">Students</div></div>
+      <div class="statcard" id="s2-c2"><div class="num" data-n="90" data-suf="+">0</div><div class="lab">Courses</div></div>
+      <div class="statcard" id="s2-c3"><div class="num" data-n="59000" data-fmt="in" data-suf="+">0</div><div class="lab">Video Lectures</div></div>
+      <div class="statcard" id="s2-c4"><div class="num" data-n="6700" data-fmt="in" data-suf="+">0</div><div class="lab">Mock Tests</div></div>
+    </div>
   </section>
 
-  <!-- Scene 3 -->
+  <!-- Scene 3 — courses -->
   <section class="scene" id="s3">
-    <div class="card" id="s3-card">
-      <div class="toast" id="s3-toast">✓ Copied!</div>
-      <h2>Your referral code</h2>
-      <div class="desc">Share it with friends. When they upgrade, you get 1 week of premium — automatically.</div>
-      <div class="code-row">
-        <div class="code-field" id="s3-code">TNC-8H2K</div>
-        <div class="copy-btn" id="s3-copy">Copy link</div>
-      </div>
-      <div class="stats">
-        <div class="stat a"><div class="num" id="s3-n1">0</div><div class="lab">Referred</div></div>
-        <div class="stat b"><div class="num" id="s3-n2">0</div><div class="lab">Rewards earned</div></div>
-        <div class="stat c"><div class="num" id="s3-n3">0</div><div class="lab">Pending</div></div>
-      </div>
-      <div class="refrow" id="s3-refrow">
-        <div class="refava">AS</div>
-        <div class="refmeta">
-          <div class="refname">Aarav S.</div>
-          <div class="refmail">aa***@gmail.com</div>
+    <div class="kicker" id="s3-kick">Every exam. One place.</div>
+    <div class="h2" id="s3-h2">Courses for every goal</div>
+    <div class="chips" id="s3-chips">
+      <div class="chip3 hot">NORCET</div>
+      <div class="chip3">AIIMS</div>
+      <div class="chip3">ESIC</div>
+      <div class="chip3">CHO</div>
+      <div class="chip3">DSSSB</div>
+      <div class="chip3">RUHS</div>
+      <div class="chip3">State Exams</div>
+    </div>
+  </section>
+
+  <!-- Scene 4 — features -->
+  <section class="scene" id="s4">
+    <div class="kicker" id="s4-kick">Built for deep, focused learning</div>
+    <div class="h2" id="s4-h2">Everything you need to crack it</div>
+    <div class="featgrid">
+      <div class="feat" id="s4-f1"><div class="ico">🎬</div><div><div class="ttl">HD Video Lectures</div><div class="ds">Concept-clearing classes from top faculty.</div></div></div>
+      <div class="feat" id="s4-f2"><div class="ico">📝</div><div><div class="ttl">Digital Notes</div><div class="ds">Crisp e-notes, revision sheets &amp; PYQs.</div></div></div>
+      <div class="feat" id="s4-f3"><div class="ico">🎯</div><div><div class="ttl">NORCET Focused</div><div class="ds">Exam-pattern practice &amp; full mocks.</div></div></div>
+      <div class="feat" id="s4-f4"><div class="ico">💬</div><div><div class="ttl">Live Doubt Sessions</div><div class="ds">Get your doubts solved in real time.</div></div></div>
+    </div>
+  </section>
+
+  <!-- Scene 5 — practice -->
+  <section class="scene" id="s5">
+    <div class="kicker" id="s5-kick">Practice. Compete. Track.</div>
+    <div class="h2" id="s5-h2" style="font-size:74px;">Stay sharp every single day</div>
+    <div class="dash">
+      <div class="panel" id="s5-p1">
+        <h3>Your analytics</h3>
+        <div class="muted">Accuracy is trending up 📈</div>
+        <div class="bars" id="s5-bars">
+          <div class="bar" style="height:42%"></div>
+          <div class="bar" style="height:58%"></div>
+          <div class="bar" style="height:50%"></div>
+          <div class="bar" style="height:72%"></div>
+          <div class="bar" style="height:66%"></div>
+          <div class="bar" style="height:86%"></div>
+          <div class="bar" style="height:94%"></div>
         </div>
-        <div class="refbadge">✓ Ads-free Study</div>
-        <div class="refplus">+7 days</div>
+      </div>
+      <div class="panel" id="s5-p2">
+        <h3>Leaderboard &amp; streaks</h3>
+        <div class="muted">Compete with aspirants nationwide</div>
+        <div class="lbrow"><div class="rank g">1</div><div class="lbname">Priya M.</div><div class="lbpts">9,820</div></div>
+        <div class="lbrow"><div class="rank s">2</div><div class="lbname">Rahul K.</div><div class="lbpts">9,540</div></div>
+        <div class="lbrow"><div class="rank b">3</div><div class="lbname">Ananya S.</div><div class="lbpts">9,210</div></div>
+        <div class="streak" id="s5-streak">
+          <div class="day on">M</div><div class="day on">T</div><div class="day on">W</div>
+          <div class="day on">T</div><div class="day on">F</div><div class="day">S</div><div class="day">S</div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Scene 4 -->
-  <section class="scene" id="s4">
+  <!-- Scene 6 — referral -->
+  <section class="scene" id="s6">
+    <div class="kicker" id="s6-kick">Learn together, earn together</div>
+    <div class="h2" id="s6-h2" style="font-size:74px;">Refer a friend, get premium free</div>
+    <div class="rcard" id="s6-card">
+      <h2>Your referral code</h2>
+      <div class="desc">Share it with friends. When they upgrade, you get 1 week of ads-free premium — automatically.</div>
+      <div class="rrow">
+        <div class="rcode" id="s6-code">TNC-8H2K</div>
+        <div class="rbtn" id="s6-btn">Copy link</div>
+      </div>
+      <div class="rreward" id="s6-reward">⚡ +1 week premium &amp; ads-free study for your friend</div>
+    </div>
+  </section>
+
+  <!-- Scene 7 — push -->
+  <section class="scene" id="s7">
+    <div class="kicker" id="s7-kick" style="margin-bottom:34px;">Never miss a beat</div>
     <div class="phone">
-      <div class="bell" id="s4-bell">🔔</div>
-      <div class="notif" id="s4-n1">
+      <div class="bell" id="s7-bell">🔔</div>
+      <div class="notif" id="s7-n1">
         <div class="ico">📚</div>
         <div><div class="ttl">New batch alert</div><div class="body">Live class starts at 8:00 PM today.</div></div>
         <div class="when">now</div>
       </div>
-      <div class="notif" id="s4-n2">
+      <div class="notif" id="s7-n2">
         <div class="ico">⏰</div>
         <div><div class="ttl">Exam reminder</div><div class="body">Anatomy quiz tomorrow — keep your streak!</div></div>
         <div class="when">2h</div>
@@ -241,154 +240,144 @@
     </div>
   </section>
 
-  <!-- Scene 5 -->
-  <section class="scene" id="s5">
-    <div class="big" id="s5-big">They upgrade → <span class="em">you get a week.</span></div>
-    <div class="badge" id="s5-badge">⚡ Premium extended +7 days</div>
-    <div class="dates" id="s5-dates">Premium until <span id="s5-old">30 Dec</span> &nbsp;→&nbsp; <span class="new" id="s5-new">6 Jan</span></div>
-  </section>
-
-  <!-- Scene 6 -->
-  <section class="scene" id="s6">
-    <div class="domain" id="s6-domain">tncc.sunlo.xyz</div>
-    <div class="uline" id="s6-uline" style="width:0px;"></div>
-    <div class="cta2" id="s6-cta2">Study. Share. Get rewarded.</div>
-    <div class="cta" id="s6-cta">Start learning →</div>
+  <!-- Scene 8 — outro -->
+  <section class="scene" id="s8">
+    <div class="domain" id="s8-domain">tncc.sunlo.xyz</div>
+    <div class="uline" id="s8-uline" style="width:0px;"></div>
+    <div class="cta2" id="s8-cta2">Study. Practice. Get rewarded.</div>
+    <div class="premium" id="s8-premium">👑 Go Premium — ads-free, unlimited access</div>
+    <div class="cta" id="s8-cta">Start learning →</div>
   </section>
 
   <div class="vignette"></div>
 </div>
 
 <script>
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const easeOut = (t) => 1 - Math.pow(1-t,3);
   const easeInOut = (t) => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
-  // progress of local time between a..b, eased out
-  const p = (t, a, b) => easeOut(clamp((t - a) / (b - a), 0, 1));
-  const pin = (t, a, b) => easeInOut(clamp((t - a) / (b - a), 0, 1));
-
+  const p = (t,a,b) => easeOut(clamp((t-a)/(b-a),0,1));
   const $ = (id) => document.getElementById(id);
-  const show = (el, on) => { el.style.display = on ? "" : "none"; };
-  const set = (el, o) => { el.style.opacity = o.op ?? 1; if (o.y!=null) el.style.transform = `translateY(${o.y}px)` + (o.x!=null?` translateX(${o.x}px)`:"") + (o.s!=null?` scale(${o.s})`:""); if (o.x!=null && o.y==null && o.s==null) el.style.transform = `translateX(${o.x}px)`; };
+  const inr = (n) => n.toLocaleString("en-IN");
 
-  // Durations
-  const S1 = [0, 2.5], S2 = [2.5, 6.0], S3 = [6.0, 10.0], S4 = [10.0, 14.0], S5 = [14.0, 17.0], S6 = [17.0, 20.0];
+  const S1=[0,3.0], S2=[3.0,7.0], S3=[7.0,11.0], S4=[11.0,15.0], S5=[15.0,19.0], S6=[19.0,23.0], S7=[23.0,26.0], S8=[26.0,30.0];
 
-  function sceneVisible(el, t, range, fadeIn=0.25, fadeOut=0.25) {
+  function sceneVisible(el, t, range, fin=0.3, fout=0.28) {
     const [a,b] = range;
-    if (t < a - 0.001 || t > b + 0.001) { el.style.display = "none"; return false; }
-    el.style.display = "";
-    const fin = clamp((t - a) / fadeIn, 0, 1);
-    const fout = clamp((b - t) / fadeOut, 0, 1);
-    el.style.opacity = Math.min(fin, fout);
+    if (t < a-0.001 || t > b+0.001) { el.style.display="none"; return false; }
+    el.style.display="";
+    el.style.opacity = Math.min(clamp((t-a)/fin,0,1), clamp((b-t)/fout,0,1));
     return true;
   }
 
   window.renderFrame = function(t) {
-    // ---------- Scene 1 ----------
-    const s1 = $("s1");
-    if (sceneVisible(s1, t, S1, 0.01, 0.2)) {
-      const lt = t - S1[0];
-      const line = $("s1-line");
-      line.style.opacity = p(lt, 0.0, 0.5);
-      line.style.transform = `translateY(${(1-p(lt,0,0.5))*30}px)`;
-      const chip = $("s1-chip");
-      const reward = $("s1-reward");
-      // chip visible 0.5-1.35, then morph to reward 1.35-1.75
-      const chipIn = p(lt, 0.5, 0.95);
-      const morph = pin(lt, 1.35, 1.8);
-      chip.style.opacity = chipIn * (1 - morph);
-      chip.style.transform = `scale(${0.9 + 0.1*chipIn})`;
-      reward.style.opacity = morph;
-      reward.style.transform = `translateX(-50%) scale(${0.85 + 0.15*morph})`;
+    // Scene 1
+    const s1=$("s1");
+    if (sceneVisible(s1,t,S1,0.01,0.2)) {
+      const lt=t-S1[0];
+      const pill=$("s1-pill"); pill.style.opacity=p(lt,0,0.5); pill.style.transform=`translateY(${(1-p(lt,0,0.5))*24}px)`;
+      const hero=$("s1-hero"); hero.style.opacity=p(lt,0.3,1.1); hero.style.transform=`translateY(${(1-p(lt,0.3,1.1))*40}px) scale(${0.94+0.06*p(lt,0.3,1.1)})`;
+      const sub=$("s1-sub"); sub.style.opacity=p(lt,1.0,1.7); sub.style.transform=`translateY(${(1-p(lt,1.0,1.7))*28}px)`;
     }
 
-    // ---------- Scene 2 ----------
-    const s2 = $("s2");
-    if (sceneVisible(s2, t, S2, 0.4, 0.3)) {
-      const lt = t - S2[0];
-      const mark = $("s2-mark");
-      mark.style.opacity = p(lt, 0.0, 0.6);
-      mark.style.transform = `scale(${0.86 + 0.14*easeOut(clamp(lt/0.7,0,1))})`;
-      $("s2-tag").style.opacity = p(lt, 0.45, 1.15);
-      $("s2-tag").style.transform = `translateY(${(1-p(lt,0.45,1.15))*34}px)`;
-      $("s2-sub").style.opacity = p(lt, 1.0, 1.7);
+    // Scene 2
+    const s2=$("s2");
+    if (sceneVisible(s2,t,S2)) {
+      const lt=t-S2[0];
+      $("s2-kick").style.opacity=p(lt,0,0.5);
+      $("s2-h2").style.opacity=p(lt,0.1,0.7); $("s2-h2").style.transform=`translateY(${(1-p(lt,0.1,0.7))*28}px)`;
+      const cards=[$("s2-c1"),$("s2-c2"),$("s2-c3"),$("s2-c4")];
+      cards.forEach((c,i)=>{
+        const cp=p(lt,0.4+i*0.18,1.0+i*0.18);
+        c.style.opacity=cp; c.style.transform=`translateY(${(1-cp)*46}px) scale(${0.92+0.08*cp})`;
+        const num=c.querySelector(".num");
+        const target=Number(num.dataset.n);
+        const val=Math.round(p(lt,0.6+i*0.18,1.9+i*0.18)*target);
+        let txt = num.dataset.fmt==="in" ? inr(val) : String(val);
+        if (num.dataset.suf) txt += num.dataset.suf;
+        num.textContent = txt;
+      });
     }
 
-    // ---------- Scene 3 ----------
-    const s3 = $("s3");
-    if (sceneVisible(s3, t, S3, 0.35, 0.3)) {
-      const lt = t - S3[0];
-      const card = $("s3-card");
-      card.style.opacity = p(lt, 0.0, 0.45);
-      card.style.transform = `translateY(${(1-p(lt,0,0.55))*60}px) scale(${0.95 + 0.05*p(lt,0,0.6)})`;
-      // code types
-      const code = "TNC-8H2K";
-      const typed = code.slice(0, Math.floor(p(lt,0.4,1.1)*code.length + 0.01));
-      $("s3-code").textContent = typed || " ";
-      // copy click + toast 1.6-2.6
-      $("s3-copy").style.transform = `scale(${1 - 0.06*(p(lt,1.55,1.7)*(1-p(lt,1.7,1.9)))})`;
-      $("s3-toast").style.opacity = p(lt, 1.75, 2.0) * (1 - p(lt, 2.7, 3.1));
-      $("s3-toast").style.transform = `translateY(${(1-p(lt,1.75,2.0))*-20}px)`;
-      // counters
-      const c1 = Math.round(p(lt,2.2,2.9)*3);
-      const c2 = Math.round(p(lt,2.4,3.0)*2);
-      const c3 = Math.round(p(lt,2.6,3.1)*1);
-      $("s3-n1").textContent = c1; $("s3-n2").textContent = c2; $("s3-n3").textContent = c3;
-      const refrow = $("s3-refrow");
-      const rp = p(lt, 3.1, 3.6);
-      refrow.style.opacity = rp;
-      refrow.style.transform = `translateY(${(1-rp)*26}px)`;
+    // Scene 3
+    const s3=$("s3");
+    if (sceneVisible(s3,t,S3)) {
+      const lt=t-S3[0];
+      $("s3-kick").style.opacity=p(lt,0,0.5);
+      $("s3-h2").style.opacity=p(lt,0.1,0.7); $("s3-h2").style.transform=`translateY(${(1-p(lt,0.1,0.7))*28}px)`;
+      const chips=[...$("s3-chips").children];
+      chips.forEach((c,i)=>{
+        const cp=p(lt,0.4+i*0.1,0.9+i*0.1);
+        c.style.opacity=cp; c.style.transform=`translateY(${(1-cp)*40}px) scale(${0.85+0.15*cp})`;
+      });
     }
 
-    // ---------- Scene 4 ----------
-    const s4 = $("s4");
-    if (sceneVisible(s4, t, S4, 0.35, 0.3)) {
-      const lt = t - S4[0];
-      const bell = $("s4-bell");
-      bell.style.opacity = p(lt,0,0.4);
-      const ring = Math.sin(lt*22)*Math.exp(-lar(lt,0.1,1.4)*3);
-      bell.style.transform = `rotate(${ring*10}deg) scale(${0.9+0.1*p(lt,0,0.4)})`;
-      const n1 = $("s4-n1"), n2 = $("s4-n2");
-      n1.style.opacity = p(lt, 0.5, 1.0);
-      n1.style.transform = `translateX(${(1-p(lt,0.5,1.0))*120}px)`;
-      n2.style.opacity = p(lt, 1.4, 1.9);
-      n2.style.transform = `translateX(${(1-p(lt,1.4,1.9))*120}px)`;
+    // Scene 4
+    const s4=$("s4");
+    if (sceneVisible(s4,t,S4)) {
+      const lt=t-S4[0];
+      $("s4-kick").style.opacity=p(lt,0,0.5);
+      $("s4-h2").style.opacity=p(lt,0.1,0.7); $("s4-h2").style.transform=`translateY(${(1-p(lt,0.1,0.7))*28}px)`;
+      [ $("s4-f1"),$("s4-f2"),$("s4-f3"),$("s4-f4") ].forEach((c,i)=>{
+        const cp=p(lt,0.4+i*0.16,0.95+i*0.16);
+        c.style.opacity=cp; c.style.transform=`translateY(${(1-cp)*44}px)`;
+      });
     }
 
-    // ---------- Scene 5 ----------
-    const s5 = $("s5");
-    if (sceneVisible(s5, t, S5, 0.4, 0.3)) {
-      const lt = t - S5[0];
-      $("s5-big").style.opacity = p(lt,0,0.6);
-      $("s5-big").style.transform = `translateY(${(1-p(lt,0,0.6))*30}px)`;
-      const badge = $("s5-badge");
-      const bp = p(lt, 0.7, 1.15);
-      badge.style.opacity = bp;
-      badge.style.transform = `scale(${0.8 + 0.2*bp})`;
-      $("s5-dates").style.opacity = p(lt, 1.3, 1.9);
+    // Scene 5
+    const s5=$("s5");
+    if (sceneVisible(s5,t,S5)) {
+      const lt=t-S5[0];
+      $("s5-kick").style.opacity=p(lt,0,0.5);
+      $("s5-h2").style.opacity=p(lt,0.1,0.7); $("s5-h2").style.transform=`translateY(${(1-p(lt,0.1,0.7))*28}px)`;
+      const p1=$("s5-p1"), p2=$("s5-p2");
+      const a1=p(lt,0.35,0.95), a2=p(lt,0.6,1.2);
+      p1.style.opacity=a1; p1.style.transform=`translateX(${(1-a1)*-50}px)`;
+      p2.style.opacity=a2; p2.style.transform=`translateX(${(1-a2)*50}px)`;
+      const bars=[...$("s5-bars").children];
+      bars.forEach((b,i)=>{ const bp=p(lt,1.0+i*0.1,1.5+i*0.1); b.style.transformOrigin="bottom"; b.style.transform=`scaleY(${bp})`; });
+      const streak=[...$("s5-streak").children];
+      streak.forEach((d,i)=>{ d.style.opacity=p(lt,1.6+i*0.08,1.9+i*0.08); });
     }
 
-    // ---------- Scene 6 ----------
-    const s6 = $("s6");
-    if (sceneVisible(s6, t, S6, 0.35, 0.01)) {
-      const lt = t - S6[0];
-      const d = $("s6-domain");
-      d.style.opacity = p(lt,0,0.5);
-      d.style.transform = `translateY(${(1-p(lt,0,0.55))*36}px)`;
-      $("s6-uline").style.width = (p(lt,0.5,1.0)*740) + "px";
-      $("s6-cta2").style.opacity = p(lt,0.9,1.5);
-      const cta = $("s6-cta");
-      const cp = p(lt,1.5,2.0);
-      cta.style.opacity = cp;
-      cta.style.transform = `translateY(${(1-cp)*26}px) scale(${0.95+0.05*cp})`;
+    // Scene 6
+    const s6=$("s6");
+    if (sceneVisible(s6,t,S6)) {
+      const lt=t-S6[0];
+      $("s6-kick").style.opacity=p(lt,0,0.5);
+      $("s6-h2").style.opacity=p(lt,0.1,0.7); $("s6-h2").style.transform=`translateY(${(1-p(lt,0.1,0.7))*28}px)`;
+      const card=$("s6-card"); card.style.opacity=p(lt,0.3,0.8); card.style.transform=`translateY(${(1-p(lt,0.3,0.85))*50}px) scale(${0.96+0.04*p(lt,0.3,0.85)})`;
+      const code="TNC-8H2K";
+      $("s6-code").textContent = code.slice(0, Math.floor(p(lt,0.7,1.4)*code.length+0.01)) || " ";
+      $("s6-btn").style.transform=`scale(${1-0.06*(p(lt,1.6,1.75)*(1-p(lt,1.75,1.95)))})`;
+      const rw=$("s6-reward"); const rp=p(lt,1.9,2.4); rw.style.opacity=rp; rw.style.transform=`translateY(${(1-rp)*24}px) scale(${0.9+0.1*rp})`;
+    }
+
+    // Scene 7
+    const s7=$("s7");
+    if (sceneVisible(s7,t,S7)) {
+      const lt=t-S7[0];
+      $("s7-kick").style.opacity=p(lt,0,0.5);
+      const bell=$("s7-bell"); bell.style.opacity=p(lt,0,0.4);
+      const damp = lt<0.1?0:Math.exp(-(lt-0.1)*4);
+      bell.style.transform=`rotate(${Math.sin(lt*22)*damp*11}deg) scale(${0.9+0.1*p(lt,0,0.4)})`;
+      const n1=$("s7-n1"), n2=$("s7-n2");
+      n1.style.opacity=p(lt,0.45,0.95); n1.style.transform=`translateX(${(1-p(lt,0.45,0.95))*120}px)`;
+      n2.style.opacity=p(lt,1.25,1.75); n2.style.transform=`translateX(${(1-p(lt,1.25,1.75))*120}px)`;
+    }
+
+    // Scene 8
+    const s8=$("s8");
+    if (sceneVisible(s8,t,S8,0.3,0.01)) {
+      const lt=t-S8[0];
+      const d=$("s8-domain"); d.style.opacity=p(lt,0,0.5); d.style.transform=`translateY(${(1-p(lt,0,0.55))*36}px)`;
+      $("s8-uline").style.width=(p(lt,0.5,1.0)*740)+"px";
+      $("s8-cta2").style.opacity=p(lt,0.85,1.4);
+      const pm=$("s8-premium"); const pp=p(lt,1.25,1.7); pm.style.opacity=pp; pm.style.transform=`translateY(${(1-pp)*24}px) scale(${0.9+0.1*pp})`;
+      const cta=$("s8-cta"); const cp=p(lt,1.6,2.1); cta.style.opacity=cp; cta.style.transform=`translateY(${(1-cp)*26}px) scale(${0.95+0.05*cp})`;
     }
   };
 
-  // gaussian-ish falloff for bell
-  function lar(t, a, b) { const x = (t-a)/(b-a); return x>=0&&x<=1 ? 1 : 0; }
-
-  // initial paint
   window.renderFrame(0);
 </script>
 </body>
