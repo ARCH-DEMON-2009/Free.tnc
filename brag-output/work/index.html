@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root {
+    --blue: #1e3a8a;
+    --indigo: #312e81;
+    --brand: #2546b0;
+    --amber: #f59e0b;
+    --emerald: #059669;
+    --emerald-l: #34d399;
+    --slate-50: #f8fafc;
+    --slate-200: #e2e8f0;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --slate-900: #0f172a;
+    --slate-950: #020617;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #060b18; }
+  body {
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+
+  /* Background */
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(1200px 700px at 15% 10%, rgba(59,91,219,.55), transparent 60%),
+      radial-gradient(1100px 800px at 88% 90%, rgba(49,46,129,.75), transparent 60%),
+      linear-gradient(135deg, #0a1330 0%, #0d1b46 45%, #111a3a 100%);
+  }
+  .grain {
+    position: absolute; inset: 0; opacity: .05;
+    background-image: radial-gradient(#fff 0.5px, transparent 0.5px);
+    background-size: 4px 4px;
+  }
+  .vignette {
+    position: absolute; inset: 0;
+    box-shadow: inset 0 0 320px 80px rgba(0,0,0,.65);
+  }
+
+  .scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+
+  /* Scene 1 — hook */
+  #s1 .hookwrap { text-align: center; }
+  #s1 .line { font-size: 120px; font-weight: 900; letter-spacing: -3px; }
+  #s1 .chip {
+    display: inline-flex; align-items: center; gap: 18px;
+    margin-top: 46px; padding: 26px 44px;
+    background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.18);
+    border-radius: 26px; font-size: 58px; font-weight: 800; letter-spacing: 4px;
+    backdrop-filter: blur(6px);
+  }
+  #s1 .code-txt { color: #dbeafe; }
+  #s1 .arrow { color: var(--amber); }
+  #s1 .reward {
+    display: flex; align-items: center; gap: 20px;
+    padding: 26px 46px; border-radius: 26px;
+    background: linear-gradient(135deg, rgba(5,150,105,.25), rgba(52,211,153,.18));
+    border: 2px solid rgba(52,211,153,.6);
+    font-size: 60px; font-weight: 900; color: #d1fae5;
+    box-shadow: 0 30px 80px -20px rgba(16,185,129,.55);
+  }
+  #s1 .tick {
+    width: 78px; height: 78px; border-radius: 50%;
+    background: var(--emerald); display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 46px; font-weight: 900;
+  }
+
+  /* Scene 2 — reveal */
+  #s2 { flex-direction: column; text-align: center; }
+  #s2 .mark {
+    font-size: 150px; font-weight: 900; letter-spacing: -4px;
+    background: linear-gradient(120deg, #fff 20%, #93b4ff 90%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  #s2 .tag { margin-top: 26px; font-size: 52px; font-weight: 600; color: #c7d2fe; max-width: 1250px; line-height: 1.25; }
+  #s2 .sub { margin-top: 22px; font-size: 30px; font-weight: 600; color: var(--slate-400); letter-spacing: 6px; text-transform: uppercase; }
+
+  /* Scene 3 — referral card */
+  .card {
+    width: 1180px; padding: 54px 58px; border-radius: 34px;
+    background: rgba(255,255,255,.97); color: var(--slate-900);
+    box-shadow: 0 50px 120px -30px rgba(0,0,0,.7);
+  }
+  .card h2 { font-size: 46px; font-weight: 900; }
+  .card .desc { margin-top: 12px; font-size: 26px; color: var(--slate-500); line-height: 1.4; }
+  .code-row { margin-top: 34px; display: flex; align-items: center; gap: 20px; }
+  .code-field {
+    flex: 1; font-size: 44px; font-weight: 900; letter-spacing: 6px; color: var(--slate-950);
+    background: #eef2f7; border-radius: 20px; padding: 22px 32px; text-align: center;
+  }
+  .copy-btn {
+    font-size: 26px; font-weight: 800; color: #fff; background: var(--emerald);
+    padding: 26px 34px; border-radius: 20px; white-space: nowrap;
+  }
+  .toast {
+    position: absolute; right: 70px; top: 70px; background: var(--slate-950); color: #fff;
+    font-size: 26px; font-weight: 700; padding: 20px 30px; border-radius: 16px;
+    box-shadow: 0 20px 50px -10px rgba(0,0,0,.6);
+  }
+  .stats { margin-top: 40px; display: flex; gap: 24px; }
+  .stat { flex: 1; text-align: center; border-radius: 22px; padding: 30px 10px; }
+  .stat .num { font-size: 66px; font-weight: 900; line-height: 1; }
+  .stat .lab { margin-top: 12px; font-size: 23px; font-weight: 700; }
+  .stat.a { background: #eef2f7; color: var(--slate-900); }
+  .stat.b { background: #ecfdf5; color: #065f46; }
+  .stat.c { background: #fffbeb; color: #92400e; }
+
+  /* Scene 4 — push */
+  #s4 .phone { width: 760px; }
+  #s4 .bell {
+    width: 150px; height: 150px; border-radius: 42px; margin: 0 auto 44px;
+    background: linear-gradient(135deg, #3b5bdb, #2546b0);
+    display: flex; align-items: center; justify-content: center; font-size: 78px;
+    box-shadow: 0 30px 80px -20px rgba(59,91,219,.7);
+  }
+  .notif {
+    display: flex; gap: 22px; align-items: flex-start;
+    background: rgba(255,255,255,.97); color: var(--slate-900);
+    border-radius: 26px; padding: 28px 32px; margin-top: 22px;
+    box-shadow: 0 30px 70px -25px rgba(0,0,0,.6);
+  }
+  .notif .ico { width: 62px; height: 62px; border-radius: 16px; display:flex;align-items:center;justify-content:center; font-size: 32px; flex: none; background:#eef2f7; }
+  .notif .ttl { font-size: 29px; font-weight: 900; }
+  .notif .body { margin-top: 6px; font-size: 24px; color: var(--slate-500); }
+  .notif .when { margin-left: auto; font-size: 20px; color: var(--slate-400); font-weight: 700; }
+
+  /* Scene 5 — reward */
+  #s5 { flex-direction: column; text-align: center; }
+  #s5 .big { font-size: 88px; font-weight: 900; letter-spacing: -2px; line-height: 1.1; }
+  #s5 .big .em { color: var(--emerald-l); }
+  #s5 .badge {
+    margin-top: 50px; display: inline-flex; align-items: center; gap: 22px;
+    background: linear-gradient(135deg, rgba(5,150,105,.25), rgba(52,211,153,.2));
+    border: 2px solid rgba(52,211,153,.6); border-radius: 26px; padding: 28px 48px;
+    font-size: 46px; font-weight: 900; color: #d1fae5;
+    box-shadow: 0 30px 80px -20px rgba(16,185,129,.55);
+  }
+  #s5 .dates { margin-top: 30px; font-size: 32px; font-weight: 700; color: var(--slate-400); }
+  #s5 .dates .new { color: var(--emerald-l); }
+
+  /* Scene 6 — outro */
+  #s6 { flex-direction: column; text-align: center; }
+  #s6 .domain {
+    font-size: 150px; font-weight: 900; letter-spacing: -3px;
+    background: linear-gradient(120deg,#7aa2ff,#c7d2fe); -webkit-background-clip:text; background-clip:text; color: transparent;
+    position: relative; display: inline-block;
+  }
+  #s6 .uline { height: 10px; border-radius: 6px; background: var(--amber); margin: 8px auto 0; }
+  #s6 .cta2 { margin-top: 48px; font-size: 54px; font-weight: 800; color: #e2e8f0; }
+  #s6 .cta {
+    margin-top: 46px; display: inline-block; background: var(--amber); color: #1a1206;
+    font-size: 40px; font-weight: 900; padding: 30px 70px; border-radius: 24px;
+    box-shadow: 0 30px 80px -20px rgba(245,158,11,.6);
+  }
+  .center { display:flex; align-items:center; justify-content:center; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"></div>
+  <div class="grain"></div>
+
+  <!-- Scene 1 -->
+  <section class="scene" id="s1">
+    <div class="hookwrap">
+      <div class="line" id="s1-line">Refer a friend.</div>
+      <div id="s1-morph" style="margin-top:46px; position:relative; height:150px;">
+        <div class="chip" id="s1-chip"><span class="code-txt">TNC&nbsp;·&nbsp;8H2K</span></div>
+        <div class="reward" id="s1-reward" style="position:absolute; left:50%; top:0; transform:translateX(-50%);">
+          <span class="tick">✓</span> +1 week premium
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 2 -->
+  <section class="scene" id="s2">
+    <div class="mark" id="s2-mark">TNC Nursing</div>
+    <div class="tag" id="s2-tag">Exam prep that rewards<br/>your study group.</div>
+    <div class="sub" id="s2-sub">Study · Share · Earn</div>
+  </section>
+
+  <!-- Scene 3 -->
+  <section class="scene" id="s3">
+    <div class="card" id="s3-card">
+      <div class="toast" id="s3-toast">✓ Copied!</div>
+      <h2>Your referral code</h2>
+      <div class="desc">Share it with friends. When they upgrade, you get 1 week of premium — automatically.</div>
+      <div class="code-row">
+        <div class="code-field" id="s3-code">TNC-8H2K</div>
+        <div class="copy-btn" id="s3-copy">Copy link</div>
+      </div>
+      <div class="stats">
+        <div class="stat a"><div class="num" id="s3-n1">0</div><div class="lab">Referred</div></div>
+        <div class="stat b"><div class="num" id="s3-n2">0</div><div class="lab">Rewards earned</div></div>
+        <div class="stat c"><div class="num" id="s3-n3">0</div><div class="lab">Pending</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 4 -->
+  <section class="scene" id="s4">
+    <div class="phone">
+      <div class="bell" id="s4-bell">🔔</div>
+      <div class="notif" id="s4-n1">
+        <div class="ico">📚</div>
+        <div><div class="ttl">New batch alert</div><div class="body">Live class starts at 8:00 PM today.</div></div>
+        <div class="when">now</div>
+      </div>
+      <div class="notif" id="s4-n2">
+        <div class="ico">⏰</div>
+        <div><div class="ttl">Exam reminder</div><div class="body">Anatomy quiz tomorrow — keep your streak!</div></div>
+        <div class="when">2h</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 5 -->
+  <section class="scene" id="s5">
+    <div class="big" id="s5-big">They upgrade → <span class="em">you get a week.</span></div>
+    <div class="badge" id="s5-badge">⚡ Premium extended +7 days</div>
+    <div class="dates" id="s5-dates">Premium until <span id="s5-old">30 Dec</span> &nbsp;→&nbsp; <span class="new" id="s5-new">6 Jan</span></div>
+  </section>
+
+  <!-- Scene 6 -->
+  <section class="scene" id="s6">
+    <div class="domain" id="s6-domain">tncc.sunlo.xyz</div>
+    <div class="uline" id="s6-uline" style="width:0px;"></div>
+    <div class="cta2" id="s6-cta2">Study. Share. Get rewarded.</div>
+    <div class="cta" id="s6-cta">Start learning →</div>
+  </section>
+
+  <div class="vignette"></div>
+</div>
+
+<script>
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const easeInOut = (t) => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+  // progress of local time between a..b, eased out
+  const p = (t, a, b) => easeOut(clamp((t - a) / (b - a), 0, 1));
+  const pin = (t, a, b) => easeInOut(clamp((t - a) / (b - a), 0, 1));
+
+  const $ = (id) => document.getElementById(id);
+  const show = (el, on) => { el.style.display = on ? "" : "none"; };
+  const set = (el, o) => { el.style.opacity = o.op ?? 1; if (o.y!=null) el.style.transform = `translateY(${o.y}px)` + (o.x!=null?` translateX(${o.x}px)`:"") + (o.s!=null?` scale(${o.s})`:""); if (o.x!=null && o.y==null && o.s==null) el.style.transform = `translateX(${o.x}px)`; };
+
+  // Durations
+  const S1 = [0, 2.5], S2 = [2.5, 6.0], S3 = [6.0, 10.0], S4 = [10.0, 14.0], S5 = [14.0, 17.0], S6 = [17.0, 20.0];
+
+  function sceneVisible(el, t, range, fadeIn=0.25, fadeOut=0.25) {
+    const [a,b] = range;
+    if (t < a - 0.001 || t > b + 0.001) { el.style.display = "none"; return false; }
+    el.style.display = "";
+    const fin = clamp((t - a) / fadeIn, 0, 1);
+    const fout = clamp((b - t) / fadeOut, 0, 1);
+    el.style.opacity = Math.min(fin, fout);
+    return true;
+  }
+
+  window.renderFrame = function(t) {
+    // ---------- Scene 1 ----------
+    const s1 = $("s1");
+    if (sceneVisible(s1, t, S1, 0.01, 0.2)) {
+      const lt = t - S1[0];
+      const line = $("s1-line");
+      line.style.opacity = p(lt, 0.0, 0.5);
+      line.style.transform = `translateY(${(1-p(lt,0,0.5))*30}px)`;
+      const chip = $("s1-chip");
+      const reward = $("s1-reward");
+      // chip visible 0.5-1.35, then morph to reward 1.35-1.75
+      const chipIn = p(lt, 0.5, 0.95);
+      const morph = pin(lt, 1.35, 1.8);
+      chip.style.opacity = chipIn * (1 - morph);
+      chip.style.transform = `scale(${0.9 + 0.1*chipIn})`;
+      reward.style.opacity = morph;
+      reward.style.transform = `translateX(-50%) scale(${0.85 + 0.15*morph})`;
+    }
+
+    // ---------- Scene 2 ----------
+    const s2 = $("s2");
+    if (sceneVisible(s2, t, S2, 0.4, 0.3)) {
+      const lt = t - S2[0];
+      const mark = $("s2-mark");
+      mark.style.opacity = p(lt, 0.0, 0.6);
+      mark.style.transform = `scale(${0.86 + 0.14*easeOut(clamp(lt/0.7,0,1))})`;
+      $("s2-tag").style.opacity = p(lt, 0.45, 1.15);
+      $("s2-tag").style.transform = `translateY(${(1-p(lt,0.45,1.15))*34}px)`;
+      $("s2-sub").style.opacity = p(lt, 1.0, 1.7);
+    }
+
+    // ---------- Scene 3 ----------
+    const s3 = $("s3");
+    if (sceneVisible(s3, t, S3, 0.35, 0.3)) {
+      const lt = t - S3[0];
+      const card = $("s3-card");
+      card.style.opacity = p(lt, 0.0, 0.45);
+      card.style.transform = `translateY(${(1-p(lt,0,0.55))*60}px) scale(${0.95 + 0.05*p(lt,0,0.6)})`;
+      // code types
+      const code = "TNC-8H2K";
+      const typed = code.slice(0, Math.floor(p(lt,0.4,1.1)*code.length + 0.01));
+      $("s3-code").textContent = typed || " ";
+      // copy click + toast 1.6-2.6
+      $("s3-copy").style.transform = `scale(${1 - 0.06*(p(lt,1.55,1.7)*(1-p(lt,1.7,1.9)))})`;
+      $("s3-toast").style.opacity = p(lt, 1.75, 2.0) * (1 - p(lt, 2.7, 3.1));
+      $("s3-toast").style.transform = `translateY(${(1-p(lt,1.75,2.0))*-20}px)`;
+      // counters
+      const c1 = Math.round(p(lt,2.2,2.9)*3);
+      const c2 = Math.round(p(lt,2.4,3.0)*2);
+      const c3 = Math.round(p(lt,2.6,3.1)*1);
+      $("s3-n1").textContent = c1; $("s3-n2").textContent = c2; $("s3-n3").textContent = c3;
+    }
+
+    // ---------- Scene 4 ----------
+    const s4 = $("s4");
+    if (sceneVisible(s4, t, S4, 0.35, 0.3)) {
+      const lt = t - S4[0];
+      const bell = $("s4-bell");
+      bell.style.opacity = p(lt,0,0.4);
+      const ring = Math.sin(lt*22)*Math.exp(-lar(lt,0.1,1.4)*3);
+      bell.style.transform = `rotate(${ring*10}deg) scale(${0.9+0.1*p(lt,0,0.4)})`;
+      const n1 = $("s4-n1"), n2 = $("s4-n2");
+      n1.style.opacity = p(lt, 0.5, 1.0);
+      n1.style.transform = `translateX(${(1-p(lt,0.5,1.0))*120}px)`;
+      n2.style.opacity = p(lt, 1.4, 1.9);
+      n2.style.transform = `translateX(${(1-p(lt,1.4,1.9))*120}px)`;
+    }
+
+    // ---------- Scene 5 ----------
+    const s5 = $("s5");
+    if (sceneVisible(s5, t, S5, 0.4, 0.3)) {
+      const lt = t - S5[0];
+      $("s5-big").style.opacity = p(lt,0,0.6);
+      $("s5-big").style.transform = `translateY(${(1-p(lt,0,0.6))*30}px)`;
+      const badge = $("s5-badge");
+      const bp = p(lt, 0.7, 1.15);
+      badge.style.opacity = bp;
+      badge.style.transform = `scale(${0.8 + 0.2*bp})`;
+      $("s5-dates").style.opacity = p(lt, 1.3, 1.9);
+    }
+
+    // ---------- Scene 6 ----------
+    const s6 = $("s6");
+    if (sceneVisible(s6, t, S6, 0.35, 0.01)) {
+      const lt = t - S6[0];
+      const d = $("s6-domain");
+      d.style.opacity = p(lt,0,0.5);
+      d.style.transform = `translateY(${(1-p(lt,0,0.55))*36}px)`;
+      $("s6-uline").style.width = (p(lt,0.5,1.0)*740) + "px";
+      $("s6-cta2").style.opacity = p(lt,0.9,1.5);
+      const cta = $("s6-cta");
+      const cp = p(lt,1.5,2.0);
+      cta.style.opacity = cp;
+      cta.style.transform = `translateY(${(1-cp)*26}px) scale(${0.95+0.05*cp})`;
+    }
+  };
+
+  // gaussian-ish falloff for bell
+  function lar(t, a, b) { const x = (t-a)/(b-a); return x>=0&&x<=1 ? 1 : 0; }
+
+  // initial paint
+  window.renderFrame(0);
+</script>
+</body>
+</html>
