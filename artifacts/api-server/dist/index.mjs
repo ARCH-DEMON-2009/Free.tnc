@@ -50586,29 +50586,52 @@ async function getOrCreateReferralCode(userId) {
   if (insErr) throw insErr;
   return inserted;
 }
+function maskEmail(email) {
+  const [local, domain] = email.split("@");
+  if (!domain) return "";
+  const head2 = local.slice(0, 2);
+  return `${head2}${"*".repeat(Math.max(1, Math.min(6, local.length - 2)))}@${domain}`;
+}
 async function getReferralStats(userId) {
+  const codeRow = await getOrCreateReferralCode(userId);
   const admin = getSupabaseAdmin();
-  const { data: codeRow, error: codeErr } = await admin.from("referral_codes").select("id,code,is_active").eq("user_id", userId).maybeSingle();
-  if (codeErr) throw codeErr;
-  if (!codeRow) {
-    return {
-      code: null,
-      isActive: false,
-      totalReferred: 0,
-      rewardsGranted: 0,
-      rewardsPending: 0,
-      referrals: []
-    };
-  }
   const { data: uses, error: usesErr } = await admin.from("referral_uses").select("referred_user_id,used_at,reward_granted,reward_type,reward_expires_at").eq("code_id", codeRow.id).order("used_at", { ascending: false });
   if (usesErr) throw usesErr;
-  const referrals = (uses ?? []).map((u) => ({
-    referredUserId: u.referred_user_id,
-    usedAt: u.used_at,
-    rewardGranted: Boolean(u.reward_granted),
-    rewardType: u.reward_type ?? null,
-    rewardExpiresAt: u.reward_expires_at ?? null
-  }));
+  const referredIds = [...new Set((uses ?? []).map((u) => u.referred_user_id))];
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const profilesById = /* @__PURE__ */ new Map();
+  const entitlementById = /* @__PURE__ */ new Map();
+  if (referredIds.length) {
+    const { data: profiles, error: profileErr } = await admin.from("site_access").select("user_id,display_name,email,avatar_url,membership_type,premium_expires_at").in("user_id", referredIds);
+    if (profileErr) throw profileErr;
+    for (const p of profiles ?? []) profilesById.set(p.user_id, p);
+    const { data: ents } = await admin.from("user_access_entitlements").select("user_id,expires_at").in("user_id", referredIds).eq("status", "active").gt("expires_at", now);
+    for (const e of ents ?? []) entitlementById.set(e.user_id, e.expires_at);
+  }
+  const referrals = (uses ?? []).map((u) => {
+    const profile = profilesById.get(u.referred_user_id);
+    const membershipType = profile?.membership_type === "premium" ? "premium" : "free";
+    const premiumActive = membershipType === "premium" && (!profile?.premium_expires_at || Date.parse(profile.premium_expires_at) > Date.parse(now));
+    const verificationExpiresAt = entitlementById.get(u.referred_user_id) ?? null;
+    const hasValidVerification = Boolean(verificationExpiresAt);
+    const studyStatus = premiumActive ? "ads_free_premium" : hasValidVerification ? "ads_free_verified" : "free";
+    return {
+      referredUserId: u.referred_user_id,
+      displayName: profile?.display_name || "Student",
+      maskedEmail: profile?.email ? maskEmail(profile.email) : "",
+      avatarUrl: profile?.avatar_url ?? null,
+      usedAt: u.used_at,
+      rewardGranted: Boolean(u.reward_granted),
+      rewardType: u.reward_type ?? null,
+      rewardExpiresAt: u.reward_expires_at ?? null,
+      adsFree: studyStatus !== "free",
+      studyStatus,
+      membershipType,
+      premiumActive,
+      hasValidVerification,
+      verificationExpiresAt
+    };
+  });
   const totalReferred = referrals.length;
   const rewardsGranted = referrals.filter((r) => r.rewardGranted).length;
   return {

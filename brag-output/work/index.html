@@ -111,6 +111,16 @@
   .stat.a { background: #eef2f7; color: var(--slate-900); }
   .stat.b { background: #ecfdf5; color: #065f46; }
   .stat.c { background: #fffbeb; color: #92400e; }
+  .refrow {
+    margin-top: 22px; display: flex; align-items: center; gap: 18px;
+    padding: 18px 24px; border-radius: 20px; background: #f8fafc; border: 1px solid #e2e8f0;
+  }
+  .refava { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg,#3b5bdb,#2546b0); color:#fff; font-weight:900; font-size:24px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .refmeta { min-width: 0; }
+  .refname { font-size: 28px; font-weight: 800; color: var(--slate-900); }
+  .refmail { font-size: 21px; color: var(--slate-500); }
+  .refbadge { margin-left: auto; font-size: 20px; font-weight: 800; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px 16px; border-radius: 999px; }
+  .refplus { font-size: 22px; font-weight: 900; color: var(--emerald); }
 
   /* Scene 4 — push */
   #s4 .phone { width: 760px; }
@@ -201,6 +211,15 @@
         <div class="stat a"><div class="num" id="s3-n1">0</div><div class="lab">Referred</div></div>
         <div class="stat b"><div class="num" id="s3-n2">0</div><div class="lab">Rewards earned</div></div>
         <div class="stat c"><div class="num" id="s3-n3">0</div><div class="lab">Pending</div></div>
+      </div>
+      <div class="refrow" id="s3-refrow">
+        <div class="refava">AS</div>
+        <div class="refmeta">
+          <div class="refname">Aarav S.</div>
+          <div class="refmail">aa***@gmail.com</div>
+        </div>
+        <div class="refbadge">✓ Ads-free Study</div>
+        <div class="refplus">+7 days</div>
       </div>
     </div>
   </section>
@@ -316,6 +335,10 @@
       const c2 = Math.round(p(lt,2.4,3.0)*2);
       const c3 = Math.round(p(lt,2.6,3.1)*1);
       $("s3-n1").textContent = c1; $("s3-n2").textContent = c2; $("s3-n3").textContent = c3;
+      const refrow = $("s3-refrow");
+      const rp = p(lt, 3.1, 3.6);
+      refrow.style.opacity = rp;
+      refrow.style.transform = `translateY(${(1-rp)*26}px)`;
     }
 
     // ---------- Scene 4 ----------

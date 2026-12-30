@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Copy, ExternalLink, Share2, ArrowLeft, RefreshCw, Clock3, CheckCircle2, Gift } from "lucide-react";
 import PageLoader from "@/components/PageLoader";
@@ -6,19 +6,30 @@ import { useSiteAuth } from "@/components/SiteAuthProvider";
 import { customFetch, ApiError } from "@/lib/api-client/custom-fetch";
 import { useToast } from "@/hooks/use-toast";
 
+interface ReferredUser {
+  referredUserId: string;
+  displayName: string;
+  maskedEmail: string;
+  avatarUrl: string | null;
+  usedAt: string;
+  rewardGranted: boolean;
+  rewardType: string | null;
+  rewardExpiresAt: string | null;
+  adsFree: boolean;
+  studyStatus: "ads_free_premium" | "ads_free_verified" | "free";
+  membershipType: "free" | "premium";
+  premiumActive: boolean;
+  hasValidVerification: boolean;
+  verificationExpiresAt: string | null;
+}
+
 interface ReferralStats {
   code: string | null;
   isActive: boolean;
   totalReferred: number;
   rewardsGranted: number;
   rewardsPending: number;
-  referrals: Array<{
-    referredUserId: string;
-    usedAt: string;
-    rewardGranted: boolean;
-    rewardType: string | null;
-    rewardExpiresAt: string | null;
-  }>;
+  referrals: ReferredUser[];
 }
 
 export default function ReferralPage() {
@@ -28,10 +39,18 @@ export default function ReferralPage() {
   const [stats, setStats] = useState<ReferralStats | null>(null);
   const [loadingStats, setLoadingStats] = useState(true);
   const [applyCode, setApplyCode] = useState("");
+  const autoAppliedRef = useRef(false);
 
   useEffect(() => {
     if (loading || !session) return;
     void loadStats();
+    // Prefill (and once auto-apply) a referral code delivered via ?ref=.
+    const ref = new URLSearchParams(window.location.search).get("ref");
+    if (ref && !autoAppliedRef.current) {
+      autoAppliedRef.current = true;
+      setApplyCode(ref.trim());
+      void applyCodeValue(ref.trim(), true);
+    }
   }, [loading, session]);
 
   const loadStats = useCallback(async () => {
@@ -69,9 +88,8 @@ export default function ReferralPage() {
     await copyCode();
   }
 
-  async function handleApply() {
-    if (!session) return;
-    if (!applyCode.trim()) return;
+  async function applyCodeValue(code: string, silent = false) {
+    if (!session || !code.trim()) return;
     try {
       await customFetch<{ ok: boolean; referrerUserId: string; code: string }>(
         "/api/referral/apply",
@@ -81,15 +99,21 @@ export default function ReferralPage() {
             Authorization: `Bearer ${session.access_token}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ code: applyCode.trim() }),
+          body: JSON.stringify({ code: code.trim() }),
         },
       );
-      toast({ title: "Referral applied", description: "You used a referral code. Rewards will be granted when the referrer's friend upgrades." });
+      toast({ title: "Referral applied", description: "You used a referral code. Rewards will be granted when your friend upgrades." });
       setApplyCode("");
       void loadStats();
     } catch (cause) {
+      // When auto-applying from a shared link, "already applied" is expected — stay quiet.
+      if (silent && cause instanceof ApiError && /already/i.test(cause.message)) return;
       toast({ title: "Could not apply code", description: cause instanceof ApiError ? cause.message : "Try again.", variant: "destructive" });
     }
+  }
+
+  async function handleApply() {
+    await applyCodeValue(applyCode);
   }
 
   if (loading || !session) return <PageLoader />;
@@ -193,24 +217,37 @@ export default function ReferralPage() {
             </div>
             {stats.referrals.length > 0 && (
               <div className="mt-4 space-y-3">
-                {stats.referrals.map((r, i) => (
-                  <div key={i} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-slate-100 bg-white">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500">
-                        <Gift size={18} />
-                      </div>
-                      <div>
-                        <div className="text-sm font-semibold text-slate-900 truncate max-w-xs">Referred user</div>
-                        <div className="text-xs text-slate-500">{r.referredUserId.slice(-6)}</div>
+                {stats.referrals.map((r) => (
+                  <div key={r.referredUserId} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-slate-100 bg-white">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {r.avatarUrl ? (
+                        <img src={r.avatarUrl} alt="" className="h-9 w-9 rounded-full object-cover" referrerPolicy="no-referrer" />
+                      ) : (
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 shrink-0">
+                          <Gift size={18} />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-slate-900 truncate max-w-[220px]">{r.displayName}</div>
+                        <div className="text-xs text-slate-500 truncate">{r.maskedEmail || r.referredUserId.slice(-6)}</div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 text-xs">
-                      {r.rewardGranted ? (
-                        <span className="flex items-center gap-1 text-emerald-700">
-                          <CheckCircle2 size={14} /> {r.rewardType === "premium_extension" ? "Premium extended +7 days" : "Ads-free premium +7 days"}
+                    <div className="flex items-center gap-2 text-xs shrink-0">
+                      {r.adsFree ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 font-semibold text-emerald-700">
+                          <CheckCircle2 size={13} /> Ads-free {r.studyStatus === "ads_free_premium" ? "Premium" : "Study"}
                         </span>
                       ) : (
-                        <span className="text-amber-600">Pending — reward on their purchase</span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 font-semibold text-slate-500">
+                          Free study
+                        </span>
+                      )}
+                      {r.rewardGranted ? (
+                        <span className="hidden sm:flex items-center gap-1 text-emerald-700">
+                          <CheckCircle2 size={14} /> +7 days
+                        </span>
+                      ) : (
+                        <span className="hidden sm:inline text-amber-600">Reward pending</span>
                       )}
                     </div>
                   </div>

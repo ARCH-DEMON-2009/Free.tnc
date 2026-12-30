@@ -65,43 +65,105 @@ export async function getOrCreateReferralCode(userId: string): Promise<ReferralC
   return inserted as ReferralCodeRow;
 }
 
+export interface ReferredUserView {
+  referredUserId: string;
+  displayName: string;
+  maskedEmail: string;
+  avatarUrl: string | null;
+  usedAt: string;
+  rewardGranted: boolean;
+  rewardType: string | null;
+  rewardExpiresAt: string | null;
+  adsFree: boolean;
+  studyStatus: "ads_free_premium" | "ads_free_verified" | "free";
+  membershipType: "free" | "premium";
+  premiumActive: boolean;
+  hasValidVerification: boolean;
+  verificationExpiresAt: string | null;
+}
+
+function maskEmail(email: string): string {
+  const [local, domain] = email.split("@");
+  if (!domain) return "";
+  const head = local.slice(0, 2);
+  return `${head}${"*".repeat(Math.max(1, Math.min(6, local.length - 2)))}@${domain}`;
+}
+
 export async function getReferralStats(userId: string) {
+  // Always ensure the user has a code so a shareable link is never "missing".
+  const codeRow = await getOrCreateReferralCode(userId);
   const admin = getSupabaseAdmin();
-  const { data: codeRow, error: codeErr } = await admin
-    .from("referral_codes")
-    .select("id,code,is_active")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (codeErr) throw codeErr;
-  if (!codeRow) {
-    return {
-      code: null,
-      isActive: false,
-      totalReferred: 0,
-      rewardsGranted: 0,
-      rewardsPending: 0,
-      referrals: [] as Array<{
-        referredUserId: string;
-        usedAt: string;
-        rewardGranted: boolean;
-        rewardType: string | null;
-        rewardExpiresAt: string | null;
-      }>,
-    };
-  }
+
   const { data: uses, error: usesErr } = await admin
     .from("referral_uses")
     .select("referred_user_id,used_at,reward_granted,reward_type,reward_expires_at")
     .eq("code_id", codeRow.id)
     .order("used_at", { ascending: false });
   if (usesErr) throw usesErr;
-  const referrals = (uses ?? []).map((u) => ({
-    referredUserId: u.referred_user_id,
-    usedAt: u.used_at,
-    rewardGranted: Boolean(u.reward_granted),
-    rewardType: u.reward_type ?? null,
-    rewardExpiresAt: u.reward_expires_at ?? null,
-  }));
+
+  const referredIds = [...new Set((uses ?? []).map((u) => u.referred_user_id as string))];
+  const now = new Date().toISOString();
+
+  interface ProfileRow {
+    user_id: string;
+    display_name: string;
+    email: string;
+    avatar_url: string | null;
+    membership_type: string;
+    premium_expires_at: string | null;
+  }
+
+  const profilesById = new Map<string, ProfileRow>();
+  const entitlementById = new Map<string, string>();
+
+  if (referredIds.length) {
+    const { data: profiles, error: profileErr } = await admin
+      .from("site_access")
+      .select("user_id,display_name,email,avatar_url,membership_type,premium_expires_at")
+      .in("user_id", referredIds);
+    if (profileErr) throw profileErr;
+    for (const p of profiles ?? []) profilesById.set(p.user_id as string, p as ProfileRow);
+
+    const { data: ents } = await admin
+      .from("user_access_entitlements")
+      .select("user_id,expires_at")
+      .in("user_id", referredIds)
+      .eq("status", "active")
+      .gt("expires_at", now);
+    for (const e of ents ?? []) entitlementById.set(e.user_id as string, e.expires_at as string);
+  }
+
+  const referrals: ReferredUserView[] = (uses ?? []).map((u) => {
+    const profile = profilesById.get(u.referred_user_id as string);
+    const membershipType = profile?.membership_type === "premium" ? "premium" : "free";
+    const premiumActive =
+      membershipType === "premium" &&
+      (!profile?.premium_expires_at || Date.parse(profile.premium_expires_at) > Date.parse(now));
+    const verificationExpiresAt = entitlementById.get(u.referred_user_id as string) ?? null;
+    const hasValidVerification = Boolean(verificationExpiresAt);
+    const studyStatus: ReferredUserView["studyStatus"] = premiumActive
+      ? "ads_free_premium"
+      : hasValidVerification
+        ? "ads_free_verified"
+        : "free";
+    return {
+      referredUserId: u.referred_user_id as string,
+      displayName: profile?.display_name || "Student",
+      maskedEmail: profile?.email ? maskEmail(profile.email) : "",
+      avatarUrl: profile?.avatar_url ?? null,
+      usedAt: u.used_at as string,
+      rewardGranted: Boolean(u.reward_granted),
+      rewardType: (u.reward_type as string) ?? null,
+      rewardExpiresAt: (u.reward_expires_at as string) ?? null,
+      adsFree: studyStatus !== "free",
+      studyStatus,
+      membershipType,
+      premiumActive,
+      hasValidVerification,
+      verificationExpiresAt,
+    };
+  });
+
   const totalReferred = referrals.length;
   const rewardsGranted = referrals.filter((r) => r.rewardGranted).length;
   return {
